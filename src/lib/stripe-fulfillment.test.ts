@@ -36,14 +36,14 @@ describe("Stripe payment matching", () => {
     withPriceEnv({ STRIPE_PRICE_PT_5_CLIP: "price_test_pack" }, () => {
       const match = matchStripePaymentToCatalog("pack-5", {
         paymentStatus: "paid",
-        amountTotal: 135000,
+        amountTotal: 200000,
         currency: "dkk",
         priceIds: ["price_test_pack"],
         metadataAmount: 1,
       });
       assert.equal(match.ok, true);
       if (!match.ok) return;
-      assert.equal(match.amountOre, 135000);
+      assert.equal(match.amountOre, 200000);
       assert.equal(match.currency, "dkk");
     });
   });
@@ -62,7 +62,7 @@ describe("Stripe payment matching", () => {
 
       const currency = matchStripePaymentToCatalog("session", {
         paymentStatus: "paid",
-        amountTotal: 30000,
+        amountTotal: 45000,
         currency: "usd",
         priceIds: ["price_test_session"],
       });
@@ -77,24 +77,24 @@ describe("Stripe payment matching", () => {
       "session",
       {
         paymentStatus: "paid",
-        amountTotal: 25000,
+        amountTotal: 35000,
         currency: "dkk",
         metadataAmount: 1,
       },
-      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 25000 }
+      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 35000 }
     );
     assert.equal(member.ok, true);
     if (!member.ok) return;
-    assert.equal(member.amountOre, 25000);
+    assert.equal(member.amountOre, 35000);
 
     const wrong = matchStripePaymentToCatalog(
       "pack-5",
       {
         paymentStatus: "paid",
-        amountTotal: 135000,
+        amountTotal: 200000,
         currency: "dkk",
       },
-      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 115000 }
+      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 160000 }
     );
     assert.equal(wrong.ok, false);
     if (wrong.ok) return;
@@ -104,7 +104,7 @@ describe("Stripe payment matching", () => {
   it("rejects an unknown productId", () => {
     const match = matchStripePaymentToCatalog("pack-10", {
       paymentStatus: "paid",
-      amountTotal: 30000,
+      amountTotal: 45000,
       currency: "dkk",
     });
     assert.equal(match.ok, false);

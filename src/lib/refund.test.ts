@@ -527,7 +527,7 @@ function sessionEvent(
       object: {
         id: "cs_1",
         payment_status: "paid",
-        amount_total: 30000,
+        amount_total: 45000,
         currency: "dkk",
         payment_intent: "pi_1",
         metadata: { orderId: "ord_1" },
@@ -543,7 +543,7 @@ function standardOrder(overrides: Partial<StripeWebhookOrder> = {}): StripeWebho
     productId: "session",
     priceTier: "standard",
     vfgMemberVerified: false,
-    chargedAmountOre: 30000,
+    chargedAmountOre: 45000,
     ...overrides,
   };
 }
@@ -625,14 +625,14 @@ describe("webhook behavior stays unchanged beside refunds", () => {
     const member = await runWebhook({
       event: sessionEvent({
         id: "evt_mem",
-        session: { amount_total: 25000, metadata: { orderId: "ord_mem" } },
+        session: { amount_total: 35000, metadata: { orderId: "ord_mem" } },
       }),
       order: {
         id: "ord_mem",
         productId: "session",
         priceTier: "vfg_member",
         vfgMemberVerified: true,
-        chargedAmountOre: 25000,
+        chargedAmountOre: 35000,
       },
     });
     assert.equal(member.result.status, 200);

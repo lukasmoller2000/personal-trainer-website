@@ -125,7 +125,7 @@ describe("checkout guard", () => {
       });
       assert.equal(result.ok, true);
       if (!result.ok) return;
-      assert.equal(result.amountOre, 30000);
+      assert.equal(result.amountOre, 45000);
       assert.equal(result.priceTier, "standard");
     });
   });
@@ -141,7 +141,7 @@ describe("checkout guard", () => {
       });
       assert.equal(result.ok, true);
       if (!result.ok) return;
-      assert.equal(result.amountOre, 135000);
+      assert.equal(result.amountOre, 200000);
       assert.equal(result.priceTier, "standard");
     });
   });
@@ -178,7 +178,7 @@ describe("checkout guard", () => {
       });
       assert.equal(session.ok, true);
       if (!session.ok) return;
-      assert.equal(session.amountOre, 30000);
+      assert.equal(session.amountOre, 45000);
       assert.equal(session.stripePriceId, "price_test_session");
       assert.equal(session.mode, STRIPE_CHECKOUT_MODE);
       assert.equal(session.currency, "dkk");
@@ -189,7 +189,7 @@ describe("checkout guard", () => {
       });
       assert.equal(pack.ok, true);
       if (!pack.ok) return;
-      assert.equal(pack.amountOre, 135000);
+      assert.equal(pack.amountOre, 200000);
 
       const online = evaluateCheckoutStart({
         productId: "online",

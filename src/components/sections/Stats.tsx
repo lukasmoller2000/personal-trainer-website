@@ -7,7 +7,7 @@ function kroner(amount: number) {
 }
 
 const session = getProduct("session");
-const ptPrice = kroner(session?.price ?? 300);
+const ptPrice = kroner(session?.price ?? 450);
 const ptMemberPrice = session?.memberPrice != null ? kroner(session.memberPrice) : null;
 const ptMemberLabel = session?.memberPriceLabel ?? "VFG-medlem";
 
