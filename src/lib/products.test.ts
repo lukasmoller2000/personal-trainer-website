@@ -12,7 +12,7 @@ import {
 import { priceLabel } from "./utils";
 
 describe("products", () => {
-  it("exposes PT at 300, the 5-pack at 1350, and online coaching at 799", () => {
+  it("exposes PT at 450, the 5-pack at 2000, and online coaching at 799", () => {
     const pt = getProduct("session");
     const five = getProduct("pack-5");
     const online = getProduct("online");
@@ -21,20 +21,24 @@ describe("products", () => {
     assert.ok(five);
     assert.equal(getProduct("pack-10"), undefined);
     assert.ok(online);
-    assert.equal(pt.price, 300);
-    assert.equal(five.price, 1350);
+    assert.equal(pt.price, 450);
+    assert.equal(five.price, 2000);
     assert.equal(five.sessions, 5);
-    assert.equal((pt.price ?? 0) * 5 - (five.price ?? 0), 150);
-    assert.equal((five.price ?? 0) / five.sessions, 270);
+    assert.equal((pt.price ?? 0) * 5 - (five.price ?? 0), 250);
+    assert.equal((five.price ?? 0) / five.sessions, 400);
+    assert.equal((pt.memberPrice ?? 0) * 5 - (five.memberPrice ?? 0), 150);
+    assert.equal((five.memberPrice ?? 0) / five.sessions, 320);
+    assert.equal(five.badge, "Spar 250 kr.");
+    assert.equal(five.perks.includes("250 kr. under 5 enkeltbookinger"), true);
     assert.equal(online.price, 799);
-    assert.equal(pt.memberPrice, 250);
+    assert.equal(pt.memberPrice, 350);
     assert.equal(pt.memberPriceLabel, "VFG-medlem");
     assert.equal(pt.memberPriceNote, "pr. session");
-    assert.match(pt.memberNote ?? "", /250 kr/);
-    assert.equal(five.memberPrice, 1150);
+    assert.match(pt.memberNote ?? "", /350 kr/);
+    assert.equal(five.memberPrice, 1600);
     assert.equal(five.memberPriceLabel, "VFG-medlem");
-    assert.equal(five.memberPriceNote, "230 kr. pr. træning");
-    assert.match(five.memberNote ?? "", /1\.150 kr/);
+    assert.equal(five.memberPriceNote, "320 kr. pr. træning");
+    assert.match(five.memberNote ?? "", /1\.600 kr/);
     assert.equal(online.memberPrice, undefined);
     assert.equal(online.memberNote, undefined);
     assert.equal(online.pricePrefix, undefined);
@@ -43,10 +47,10 @@ describe("products", () => {
   });
 
   it("looks up checkout amount from product id and ignores client price", () => {
-    assert.equal(resolveCheckoutAmountOre("session", 1), 30000);
-    assert.equal(resolveCheckoutAmountOre("session", 1, true), 25000);
-    assert.equal(resolveCheckoutAmountOre("pack-5", 999999), 135000);
-    assert.equal(resolveCheckoutAmountOre("pack-5", 1, true), 115000);
+    assert.equal(resolveCheckoutAmountOre("session", 1), 45000);
+    assert.equal(resolveCheckoutAmountOre("session", 1, true), 35000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 999999), 200000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 1, true), 160000);
     assert.equal(resolveCheckoutAmountOre("pack-10"), null);
     assert.equal(resolveCheckoutAmountOre("online", 1), null);
     assert.equal(resolveCheckoutAmountOre("unknown", 300), null);
@@ -72,7 +76,7 @@ describe("products", () => {
     const ptLabel = priceLabel(pt);
     const onlineLabel = priceLabel(online);
 
-    assert.match(ptLabel, /300/);
+    assert.match(ptLabel, /450/);
     assert.doesNotMatch(ptLabel, /250/);
     assert.doesNotMatch(ptLabel, /^Fra /);
     assert.match(onlineLabel, /799/);

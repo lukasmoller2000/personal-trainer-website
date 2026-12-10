@@ -118,7 +118,7 @@ describe("5-clip checkout idempotency", () => {
     if (!first.session.ok) return;
     assert.equal(first.claimed.created, true);
     assert.equal(store.pendingCount(customer.email, "pack-5"), 1);
-    assert.equal(first.priced.amountOre, 115000);
+    assert.equal(first.priced.amountOre, 160000);
     assert.equal(first.priced.priceTier, "vfg_member");
 
     const replay = await packCheckoutAttempt({ store, sessions, membership });
@@ -145,9 +145,9 @@ describe("5-clip checkout idempotency", () => {
       clientAmount: 1,
     });
 
-    assert.equal(first.priced.amountOre, 115000);
-    assert.equal(replay.priced.amountOre, 115000);
-    assert.equal(replay.claimed.order.amountOre, 115000);
+    assert.equal(first.priced.amountOre, 160000);
+    assert.equal(replay.priced.amountOre, 160000);
+    assert.equal(replay.claimed.order.amountOre, 160000);
     assert.equal(replay.claimed.order.id, first.claimed.order.id);
     assert.equal(store.pendingCount(customer.email, "pack-5"), 1);
   });
@@ -162,9 +162,9 @@ describe("5-clip checkout idempotency", () => {
       membership: standardLookup(),
       clientIsMember: true,
       clientPriceTier: "vfg_member",
-      clientAmount: 115000,
+      clientAmount: 160000,
     });
-    assert.equal(standard.priced.amountOre, 135000);
+    assert.equal(standard.priced.amountOre, 200000);
     assert.equal(standard.priced.priceTier, "standard");
     assert.equal(standard.claimed.order.vfgMemberVerified, false);
 
@@ -175,12 +175,12 @@ describe("5-clip checkout idempotency", () => {
       clientIsMember: true,
       clientPriceTier: "vfg_member",
     });
-    assert.equal(replay.priced.amountOre, 135000);
+    assert.equal(replay.priced.amountOre, 200000);
     assert.equal(replay.claimed.order.id, standard.claimed.order.id);
     assert.equal(store.pendingCount(customer.email, "pack-5"), 1);
   });
 
-  it("charges 115000 for a verified member and 135000 for standard", async () => {
+  it("charges 160000 for a verified member and 200000 for standard", async () => {
     const memberStore = createMemoryPackOrderStore();
     const standardStore = createMemoryPackOrderStore();
     const memberSessions = createMemoryCheckoutSessions();
@@ -197,9 +197,9 @@ describe("5-clip checkout idempotency", () => {
       membership: standardLookup(),
     });
 
-    assert.equal(member.priced.amountOre, 115000);
+    assert.equal(member.priced.amountOre, 160000);
     assert.equal(member.claimed.order.priceTier, "vfg_member");
-    assert.equal(standard.priced.amountOre, 135000);
+    assert.equal(standard.priced.amountOre, 200000);
     assert.equal(standard.claimed.order.priceTier, "standard");
   });
 
@@ -246,7 +246,7 @@ describe("5-clip checkout idempotency", () => {
       url: "https://checkout.test/expired",
       status: "expired",
       payment_status: "unpaid",
-      amount_total: 115000,
+      amount_total: 160000,
       expires_at: Math.floor(Date.now() / 1000) - 10,
     });
 
@@ -267,9 +267,9 @@ describe("5-clip checkout idempotency", () => {
         url: "https://checkout.test/paid",
         status: "complete",
         payment_status: "paid",
-        amount_total: 115000,
+        amount_total: 160000,
       },
-      115000
+      160000
     );
     assert.equal(decision.action, "block");
     if (decision.action !== "block") return;
@@ -315,7 +315,7 @@ function webhookSessionEvent(
       object: {
         id: "cs_1",
         payment_status: "paid",
-        amount_total: 135000,
+        amount_total: 200000,
         currency: "dkk",
         payment_intent: "pi_1",
         metadata: { orderId: "ord_pack" },
@@ -331,7 +331,7 @@ function packOrder(overrides: Partial<StripeWebhookOrder> = {}): StripeWebhookOr
     productId: "pack-5",
     priceTier: "standard",
     vfgMemberVerified: false,
-    chargedAmountOre: 135000,
+    chargedAmountOre: 200000,
     ...overrides,
   };
 }
@@ -413,7 +413,7 @@ describe("webhook fulfillment stays idempotent after checkout reuse", () => {
 
     const memberEvent = webhookSessionEvent({
       id: "evt_mem",
-      session: { amount_total: 115000, metadata: { orderId: "ord_mem" } },
+      session: { amount_total: 160000, metadata: { orderId: "ord_mem" } },
     });
     const member = await processVerifiedStripeEvent({
       event: memberEvent,
@@ -423,7 +423,7 @@ describe("webhook fulfillment stays idempotent after checkout reuse", () => {
           id: "ord_mem",
           priceTier: "vfg_member",
           vfgMemberVerified: true,
-          chargedAmountOre: 115000,
+          chargedAmountOre: 160000,
         }),
       fulfillPaidOrder: async () => ({ ok: true as const }),
       failPendingOrder: async () => undefined,

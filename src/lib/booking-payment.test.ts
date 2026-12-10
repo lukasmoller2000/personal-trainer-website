@@ -143,10 +143,10 @@ describe("session payment eligibility", () => {
     });
   });
 
-  it("ignores a client-supplied price and keeps 300 kr", () => {
-    assert.equal(sessionCheckoutAmountOre(), 30000);
-    assert.equal(resolveCheckoutAmountOre("session", 1), 30000);
-    assert.equal(resolveCheckoutAmountOre("session", 999999), 30000);
+  it("ignores a client-supplied price and keeps 450 kr", () => {
+    assert.equal(sessionCheckoutAmountOre(), 45000);
+    assert.equal(resolveCheckoutAmountOre("session", 1), 45000);
+    assert.equal(resolveCheckoutAmountOre("session", 999999), 45000);
     withSecret(() => {
       const now = new Date("2026-09-20T12:00:00.000Z");
       const token = paymentToken(inquiry.id, now);
@@ -241,7 +241,7 @@ describe("5-clip and online coaching stay unchanged", () => {
     assert.equal(startsCheckoutFromPublicForm(pack), true);
     assert.equal(startsCheckoutFromPublicForm(online), false);
     assert.equal(online.paymentsAvailable, false);
-    assert.equal(resolveCheckoutAmountOre("pack-5", 1), 135000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 1), 200000);
     assert.equal(resolveCheckoutAmountOre("online", 1), null);
 
     const onlineCheckout = evaluateCheckoutStart({
@@ -265,7 +265,7 @@ describe("booking decision mail", () => {
     assert.equal(shouldSendDecisionEmail("resend", BOOKING_STATUS.inquiry), false);
   });
 
-  it("includes date, 300 kr and payment URL on confirm — not on reject", () => {
+  it("includes date, 450 kr and payment URL on confirm — not on reject", () => {
     withSecret(() => {
       const token = paymentToken();
       const confirm = buildConfirmCustomerEmail({
@@ -274,7 +274,7 @@ describe("booking decision mail", () => {
         time: "07:00",
         paymentUrl: `https://example.test/booking/betaling/${token}`,
       });
-      assert.match(confirm.text, /300 kr/);
+      assert.match(confirm.text, /450 kr/);
       assert.match(confirm.text, /gælder først, når betalingen er gennemført/);
       assert.match(confirm.text, /Betal her/);
       assert.doesNotMatch(confirm.text, /ADMIN_PASSWORD|sk_live|DATABASE_URL/);
@@ -286,7 +286,7 @@ describe("booking decision mail", () => {
       });
       assert.match(reject.text, /ikke bekræfte/);
       assert.doesNotMatch(reject.text, /Betal her/);
-      assert.doesNotMatch(reject.text, /300 kr/);
+      assert.doesNotMatch(reject.text, /450 kr/);
     });
   });
 });

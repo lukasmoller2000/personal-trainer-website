@@ -66,7 +66,7 @@ export default async function StripeTestPage() {
             <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/40">
               Pris
             </dt>
-            <dd className="font-medium text-ink">300 kr. / 1.350 kr.</dd>
+            <dd className="font-medium text-ink">450 kr. / 2.000 kr.</dd>
           </div>
         </dl>
         <StripeTestCheckout

@@ -1,6 +1,6 @@
 # Lukas Møller — Personlig træner
 
-Hjemmeside til personlig træning i Viborg. Book en PT til 300 kr. (betales efter bekræftelse), køb 5 træninger til 1.350 kr. via Stripe, eller send en forespørgsel om Online Coaching til 799 kr./md.
+Hjemmeside til personlig træning i Viborg. Book en PT til 450 kr. (betales efter bekræftelse), køb 5 træninger til 2.000 kr. via Stripe, eller send en forespørgsel om Online Coaching til 799 kr./md.
 
 ## Kom i gang
 
@@ -48,7 +48,7 @@ Alle navne står i `.env.example`.
 | `STRIPE_SECRET_KEY` | Ja til Checkout | Checkout |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Nej | Mode-validering. Hosted Checkout behøver den ikke i browseren |
 | `STRIPE_WEBHOOK_SECRET` | Ja til webhook | Webhook-signatur |
-| `STRIPE_PRICE_PT_SINGLE` / `STRIPE_PRICE_PT_5_CLIP` | Nej | Stripe Price IDs. Server-pris er stadig 300 / 1350 kr. |
+| `STRIPE_PRICE_PT_SINGLE` / `STRIPE_PRICE_PT_5_CLIP` | Nej | Stripe Price IDs. Server-pris er 450 kr. (45.000 øre) / 2.000 kr. (200.000 øre). VFG: 350 kr. / 1.600 kr. Price-objektets `unit_amount` skal matche, ellers afviser webhook betalingen. |
 | `ADMIN_PASSWORD` | Nej | `/admin`. Min. 8 tegn. Uden kode: 404 |
 | `COMPANY_CVR` / `COMPANY_ADDRESS` | Nej | Vises kun hvis udfyldt |
 | `VAT_REGISTERED` | Nej | Default `false` — ingen moms på prisen |
