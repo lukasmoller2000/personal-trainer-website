@@ -78,8 +78,8 @@ describe("dev-only Stripe checkout test page", () => {
 
   it("uses the catalog session price and ignores a client amount", () => {
     assert.equal(STRIPE_DEV_TEST_PRODUCT_ID, "session");
-    assert.equal(resolveCheckoutAmountOre("session", 1), 30000);
-    assert.equal(resolveCheckoutAmountOre("session", 999999), 30000);
+    assert.equal(resolveCheckoutAmountOre("session", 1), 45000);
+    assert.equal(resolveCheckoutAmountOre("session", 999999), 45000);
 
     const payload = buildStripeDevCheckoutPayload({ date: "2099-06-02", time: "07:00" });
     assert.equal(payload.productId, "session");
@@ -94,14 +94,14 @@ describe("dev-only Stripe checkout test page", () => {
       });
       assert.equal(rejectedPrice.ok, true);
       if (!rejectedPrice.ok) return;
-      assert.equal(rejectedPrice.amountOre, 30000);
+      assert.equal(rejectedPrice.amountOre, 45000);
     });
   });
 
   it("builds a pack-5 payload without a client amount", () => {
     assert.equal(STRIPE_DEV_TEST_PACK5_PRODUCT_ID, "pack-5");
-    assert.equal(resolveCheckoutAmountOre("pack-5", 1), 135000);
-    assert.equal(resolveCheckoutAmountOre("pack-5", 999999), 135000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 1), 200000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 999999), 200000);
 
     const payload = buildStripeDevCheckoutPayload({
       productId: STRIPE_DEV_TEST_PACK5_PRODUCT_ID,

@@ -23,7 +23,7 @@ export function StripeTestCheckout({
         className={buttonClassName}
         data-payload={JSON.stringify(sessionPayload)}
       >
-        Test PT session – 300 kr.
+        Test PT session – 450 kr.
       </button>
       <button
         id="stripe-test-checkout-pack-5"
@@ -31,7 +31,7 @@ export function StripeTestCheckout({
         className={buttonClassName}
         data-payload={JSON.stringify(pack5Payload)}
       >
-        Test 5 PT-klip – 1.350 kr.
+        Test 5 PT-klip – 2.000 kr.
       </button>
       {/* Raw script so the handler loads even if Next hydration chunks 404. */}
       <script src="/dev-stripe-test.js" defer />

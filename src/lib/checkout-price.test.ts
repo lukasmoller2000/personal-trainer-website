@@ -59,28 +59,28 @@ const validTestEnv = {
 } as const;
 
 describe("resolveCheckoutPrice", () => {
-  it("uses 25000 for an active PT member and 30000 otherwise", () => {
-    assert.equal(resolveCheckoutPrice({ productId: "session", isVfgMember: true })?.amountOre, 25000);
-    assert.equal(resolveCheckoutPrice({ productId: "session", isVfgMember: false })?.amountOre, 30000);
-    assert.equal(resolveCheckoutPrice({ productId: "session" })?.amountOre, 30000);
-    assert.equal(CHECKOUT_AMOUNTS_ORE.session.vfg_member, 25000);
-    assert.equal(CHECKOUT_AMOUNTS_ORE.session.standard, 30000);
+  it("uses 35000 for an active PT member and 45000 otherwise", () => {
+    assert.equal(resolveCheckoutPrice({ productId: "session", isVfgMember: true })?.amountOre, 35000);
+    assert.equal(resolveCheckoutPrice({ productId: "session", isVfgMember: false })?.amountOre, 45000);
+    assert.equal(resolveCheckoutPrice({ productId: "session" })?.amountOre, 45000);
+    assert.equal(CHECKOUT_AMOUNTS_ORE.session.vfg_member, 35000);
+    assert.equal(CHECKOUT_AMOUNTS_ORE.session.standard, 45000);
   });
 
-  it("uses 115000 for an active 5-pack member and 135000 otherwise", () => {
-    assert.equal(resolveCheckoutPrice({ productId: "pack-5", isVfgMember: true })?.amountOre, 115000);
-    assert.equal(resolveCheckoutPrice({ productId: "pack-5", isVfgMember: false })?.amountOre, 135000);
-    assert.equal(resolveCheckoutPrice({ productId: "pack-5" })?.amountOre, 135000);
+  it("uses 160000 for an active 5-pack member and 200000 otherwise", () => {
+    assert.equal(resolveCheckoutPrice({ productId: "pack-5", isVfgMember: true })?.amountOre, 160000);
+    assert.equal(resolveCheckoutPrice({ productId: "pack-5", isVfgMember: false })?.amountOre, 200000);
+    assert.equal(resolveCheckoutPrice({ productId: "pack-5" })?.amountOre, 200000);
   });
 
   it("treats lookup failure / unverified as standard", () => {
-    assert.equal(standardCheckoutAmountOre("session"), 30000);
-    assert.equal(standardCheckoutAmountOre("pack-5"), 135000);
-    assert.equal(expectedAmountOreForTier("session", "vfg_member", false), 30000);
-    assert.equal(expectedAmountOreForTier("pack-5", "vfg_member", false), 135000);
-    assert.equal(expectedAmountOreForTier("session", "standard", true), 30000);
-    assert.equal(resolveCheckoutAmountOre("session", 1, false), 30000);
-    assert.equal(resolveCheckoutAmountOre("pack-5", 1, false), 135000);
+    assert.equal(standardCheckoutAmountOre("session"), 45000);
+    assert.equal(standardCheckoutAmountOre("pack-5"), 200000);
+    assert.equal(expectedAmountOreForTier("session", "vfg_member", false), 45000);
+    assert.equal(expectedAmountOreForTier("pack-5", "vfg_member", false), 200000);
+    assert.equal(expectedAmountOreForTier("session", "standard", true), 45000);
+    assert.equal(resolveCheckoutAmountOre("session", 1, false), 45000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 1, false), 200000);
   });
 
   it("does not invent a member price for online coaching", () => {
@@ -102,7 +102,7 @@ describe("client pricing cannot select VFG", () => {
       });
       assert.equal(result.ok, true);
       if (!result.ok) return;
-      assert.equal(result.amountOre, 30000);
+      assert.equal(result.amountOre, 45000);
       assert.equal(result.priceTier, "standard");
       assert.equal(result.usePriceData, false);
     });
@@ -119,7 +119,7 @@ describe("client pricing cannot select VFG", () => {
       });
       assert.equal(session.ok, true);
       if (!session.ok) return;
-      assert.equal(session.amountOre, 25000);
+      assert.equal(session.amountOre, 35000);
       assert.equal(session.priceTier, "vfg_member");
       assert.equal(session.usePriceData, true);
 
@@ -130,7 +130,7 @@ describe("client pricing cannot select VFG", () => {
       });
       assert.equal(pack.ok, true);
       if (!pack.ok) return;
-      assert.equal(pack.amountOre, 115000);
+      assert.equal(pack.amountOre, 160000);
       assert.equal(pack.usePriceData, true);
     });
   });
@@ -142,23 +142,23 @@ describe("webhook member amounts", () => {
       "session",
       {
         paymentStatus: "paid",
-        amountTotal: 25000,
+        amountTotal: 35000,
         currency: "dkk",
       },
-      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 25000 }
+      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 35000 }
     );
     assert.equal(memberOk.ok, true);
     if (!memberOk.ok) return;
-    assert.equal(memberOk.amountOre, 25000);
+    assert.equal(memberOk.amountOre, 35000);
 
     const packOk = matchStripePaymentToCatalog(
       "pack-5",
       {
         paymentStatus: "paid",
-        amountTotal: 115000,
+        amountTotal: 160000,
         currency: "dkk",
       },
-      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 115000 }
+      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 160000 }
     );
     assert.equal(packOk.ok, true);
 
@@ -166,10 +166,10 @@ describe("webhook member amounts", () => {
       "session",
       {
         paymentStatus: "paid",
-        amountTotal: 30000,
+        amountTotal: 45000,
         currency: "dkk",
       },
-      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 25000 }
+      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 35000 }
     );
     assert.equal(wrong.ok, false);
     if (wrong.ok) return;
@@ -181,11 +181,11 @@ describe("webhook member amounts", () => {
       "session",
       {
         paymentStatus: "paid",
-        amountTotal: 25000,
+        amountTotal: 35000,
         currency: "dkk",
         priceIds: ["price_test_session"],
       },
-      { priceTier: "vfg_member", vfgMemberVerified: false, chargedAmountOre: 30000 }
+      { priceTier: "vfg_member", vfgMemberVerified: false, chargedAmountOre: 45000 }
     );
     assert.equal(match.ok, false);
     if (match.ok) return;
@@ -199,13 +199,13 @@ describe("webhook member amounts", () => {
 
     const first = matchStripePaymentToCatalog(
       "pack-5",
-      { paymentStatus: "paid", amountTotal: 115000, currency: "dkk" },
-      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 115000 }
+      { paymentStatus: "paid", amountTotal: 160000, currency: "dkk" },
+      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 160000 }
     );
     const replay = matchStripePaymentToCatalog(
       "pack-5",
-      { paymentStatus: "paid", amountTotal: 115000, currency: "dkk" },
-      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 115000 }
+      { paymentStatus: "paid", amountTotal: 160000, currency: "dkk" },
+      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 160000 }
     );
     assert.equal(first.ok, true);
     assert.equal(replay.ok, true);
@@ -216,7 +216,7 @@ describe("Stripe line items", () => {
   it("uses price_data for member amounts when no member Price ID exists", () => {
     const item = buildStripeCheckoutLineItem({
       productName: "Personlig træning",
-      amountOre: 25000,
+      amountOre: 35000,
       stripePriceId: "price_test_session",
       memberStripePriceId: null,
       priceTier: "vfg_member",
@@ -224,14 +224,14 @@ describe("Stripe line items", () => {
     });
     assert.equal("price_data" in item, true);
     if (!("price_data" in item)) return;
-    assert.equal(item.price_data.unit_amount, 25000);
+    assert.equal(item.price_data.unit_amount, 35000);
     assert.equal(item.price_data.currency, "dkk");
   });
 
   it("keeps the catalog Price ID for standard checkout", () => {
     const item = buildStripeCheckoutLineItem({
       productName: "Personlig træning",
-      amountOre: 30000,
+      amountOre: 45000,
       stripePriceId: "price_test_session",
       priceTier: "standard",
       usePriceData: false,

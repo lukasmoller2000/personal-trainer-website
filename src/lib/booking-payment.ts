@@ -372,7 +372,7 @@ export function buildConfirmCustomerEmail(input: {
 }) {
   const product = getProduct("session");
   const amount = input.amountOre ?? sessionCheckoutAmountOre();
-  const price = amount != null ? `${amount / 100} kr.` : "300 kr.";
+  const price = amount != null ? `${amount / 100} kr.` : "450 kr.";
   return {
     subject: `Bekræftet tid — betal ${price} for personlig træning`,
     text: [
@@ -513,7 +513,7 @@ export function publicPaymentPageView(
     time: booking.time ?? null,
     name: booking.name ?? "",
     amountOre,
-    amountLabel: amountOre != null ? `${amountOre / 100} kr.` : "300 kr.",
+    amountLabel: amountOre != null ? `${amountOre / 100} kr.` : "450 kr.",
     priceNote: pricing?.priceNote ?? null,
     status: booking.status,
   };

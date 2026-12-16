@@ -129,7 +129,7 @@ describe("VFG membership lookup", () => {
     assert.equal(isActiveVfgMember(failed), false);
     assert.equal(
       resolveCheckoutPrice({ productId: "session", isVfgMember: isActiveVfgMember(failed) })?.amountOre,
-      30000
+      45000
     );
 
     const notOk = mockVfgApi(async () => new Response("nope", { status: 500 }));
@@ -171,11 +171,11 @@ describe("VFG membership lookup", () => {
     assert.equal("email" in active, false);
     assert.equal(
       resolveCheckoutPrice({ productId: "session", isVfgMember: isActiveVfgMember(active) })?.amountOre,
-      25000
+      35000
     );
     assert.equal(
       resolveCheckoutPrice({ productId: "pack-5", isVfgMember: isActiveVfgMember(active) })?.amountOre,
-      115000
+      160000
     );
 
     const inactive = await lookupVfgMembership({ email: "old@vfg.dk" }, lookup);
@@ -183,11 +183,11 @@ describe("VFG membership lookup", () => {
     assert.equal(inactive.verified, true);
     assert.equal(
       resolveCheckoutPrice({ productId: "session", isVfgMember: isActiveVfgMember(inactive) })?.amountOre,
-      30000
+      45000
     );
     assert.equal(
       resolveCheckoutPrice({ productId: "pack-5", isVfgMember: isActiveVfgMember(inactive) })?.amountOre,
-      135000
+      200000
     );
 
     const byPhone = await lookupVfgMembership({ phone: "+45 11 22 33 44" }, lookup);
@@ -241,7 +241,7 @@ describe("VFG membership lookup", () => {
         });
         assert.equal(ignored.ok, true);
         if (!ignored.ok) return;
-        assert.equal(ignored.amountOre, 30000);
+        assert.equal(ignored.amountOre, 45000);
         assert.equal(ignored.priceTier, "standard");
 
         const verified = evaluateCheckoutStart({
@@ -253,7 +253,7 @@ describe("VFG membership lookup", () => {
         });
         assert.equal(verified.ok, true);
         if (!verified.ok) return;
-        assert.equal(verified.amountOre, 25000);
+        assert.equal(verified.amountOre, 35000);
       }
     );
   });
@@ -265,13 +265,13 @@ describe("VFG membership lookup", () => {
 
     const first = matchStripePaymentToCatalog(
       "session",
-      { paymentStatus: "paid", amountTotal: 25000, currency: "dkk" },
-      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 25000 }
+      { paymentStatus: "paid", amountTotal: 35000, currency: "dkk" },
+      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 35000 }
     );
     const replay = matchStripePaymentToCatalog(
       "session",
-      { paymentStatus: "paid", amountTotal: 25000, currency: "dkk" },
-      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 25000 }
+      { paymentStatus: "paid", amountTotal: 35000, currency: "dkk" },
+      { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 35000 }
     );
     assert.equal(first.ok, true);
     assert.equal(replay.ok, true);

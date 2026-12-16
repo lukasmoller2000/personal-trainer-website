@@ -18,6 +18,11 @@ import {
 import { getProduct } from "@/lib/products";
 import { siteConfig } from "@/lib/utils";
 
+function formatKr(amount: number) {
+  const formatted = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 0 }).format(amount);
+  return `${formatted} kr.`;
+}
+
 export function getTermsCopy() {
   const company = getCompanyConfig();
   const hours = getCancellationHours();
@@ -28,12 +33,12 @@ export function getTermsCopy() {
   const pack = getProduct("pack-5");
   const online = getProduct("online");
 
-  const sessionPrice = session?.price ?? 300;
-  const sessionMemberPrice = session?.memberPrice ?? 250;
-  const packPrice = pack?.price ?? 1350;
-  const packMemberPrice = pack?.memberPrice ?? 1150;
+  const sessionPrice = session?.price ?? 450;
+  const sessionMemberPrice = session?.memberPrice ?? 350;
+  const packPrice = pack?.price ?? 2000;
+  const packMemberPrice = pack?.memberPrice ?? 1600;
   const packPerSession =
-    pack?.price != null && pack.sessions ? pack.price / pack.sessions : 270;
+    pack?.price != null && pack.sessions ? Math.round(pack.price / pack.sessions) : 400;
   const onlinePrice = online?.price ?? 799;
 
   const clipExpiry = `Klippekortet gælder ${clipMonths} måneder fra køb.`;
@@ -62,7 +67,7 @@ export function getTermsCopy() {
     inquiryNotAgreement:
       "En bookingforespørgsel er ikke en endelig aftale. Den ønskede tid er et ønske, indtil jeg har bekræftet den. Først når tiden er bekræftet — og betaling er aftalt eller gennemført — gælder tiden som en aftalt session.",
     prices:
-      `Enkelt personlig træning koster ${sessionPrice} kr. (VFG-medlem: ${sessionMemberPrice} kr.). Fem træninger koster ${packPrice} kr. (${packPerSession} kr. pr. træning; VFG-medlem: ${packMemberPrice} kr.). Online Coaching koster ${onlinePrice} kr. pr. måned. Den pris, du ser, er den pris, der gælder for ydelsen.`,
+      `Enkelt personlig træning koster ${formatKr(sessionPrice)} (VFG-medlem: ${formatKr(sessionMemberPrice)}). Fem træninger koster ${formatKr(packPrice)} (${formatKr(packPerSession)} pr. træning; VFG-medlem: ${formatKr(packMemberPrice)}). Online Coaching koster ${formatKr(onlinePrice)} pr. måned. Den pris, du ser, er den pris, der gælder for ydelsen.`,
     memberPrice:
       "VFG-medlemspris forudsætter et aktivt medlemskab i Viborg Fitness Gym. Medlemsstatus tjekkes ved betaling. Hvis medlemskabet ikke kan bekræftes, gælder standardprisen.",
     payment:

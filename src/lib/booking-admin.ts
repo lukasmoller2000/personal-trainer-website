@@ -86,7 +86,7 @@ export async function decideSessionBooking(input: {
     resolveCheckoutPrice({
       productId: "session",
       isVfgMember: isActiveVfgMember(membership),
-    })?.amountOre ?? 30000;
+    })?.amountOre ?? 45000;
   const previewPriceLabel = `${previewAmount / 100} kr.`;
 
   if (sendMail && input.action === "confirm" && booking.date && booking.time && paymentUrl) {

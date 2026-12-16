@@ -26,7 +26,7 @@ function sessionEvent(
       object: {
         id: "cs_1",
         payment_status: "paid",
-        amount_total: 30000,
+        amount_total: 45000,
         currency: "dkk",
         payment_intent: "pi_1",
         metadata: { orderId: "ord_1" },
@@ -42,7 +42,7 @@ function standardOrder(overrides: Partial<StripeWebhookOrder> = {}): StripeWebho
     productId: "session",
     priceTier: "standard",
     vfgMemberVerified: false,
-    chargedAmountOre: 30000,
+    chargedAmountOre: 45000,
     ...overrides,
   };
 }
@@ -53,7 +53,7 @@ function memberSessionOrder(): StripeWebhookOrder {
     productId: "session",
     priceTier: "vfg_member",
     vfgMemberVerified: true,
-    chargedAmountOre: 25000,
+    chargedAmountOre: 35000,
   };
 }
 
@@ -63,7 +63,7 @@ function memberPackOrder(): StripeWebhookOrder {
     productId: "pack-5",
     priceTier: "vfg_member",
     vfgMemberVerified: true,
-    chargedAmountOre: 115000,
+    chargedAmountOre: 160000,
   };
 }
 
@@ -199,11 +199,11 @@ describe("Stripe webhook idempotency", () => {
     assert.equal(await ledger.getStatus(event.id), STRIPE_EVENT_PROCESSED);
   });
 
-  it("accepts verified member amounts 25000 and 115000", async () => {
+  it("accepts verified member amounts 35000 and 160000", async () => {
     const sessionEvent250 = sessionEvent({
       id: "evt_member_session",
       session: {
-        amount_total: 25000,
+        amount_total: 35000,
         metadata: { orderId: "ord_member_session" },
       },
     });
@@ -218,7 +218,7 @@ describe("Stripe webhook idempotency", () => {
     const packEvent = sessionEvent({
       id: "evt_member_pack",
       session: {
-        amount_total: 115000,
+        amount_total: 160000,
         metadata: { orderId: "ord_member_pack" },
       },
     });
