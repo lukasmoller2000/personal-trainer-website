@@ -187,7 +187,7 @@ describe("VFG membership lookup", () => {
     );
     assert.equal(
       resolveCheckoutPrice({ productId: "pack-5", isVfgMember: isActiveVfgMember(inactive) })?.amountOre,
-      200000
+      190000
     );
 
     const byPhone = await lookupVfgMembership({ phone: "+45 11 22 33 44" }, lookup);

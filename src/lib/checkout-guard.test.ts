@@ -141,7 +141,7 @@ describe("checkout guard", () => {
       });
       assert.equal(result.ok, true);
       if (!result.ok) return;
-      assert.equal(result.amountOre, 200000);
+      assert.equal(result.amountOre, 190000);
       assert.equal(result.priceTier, "standard");
     });
   });
@@ -189,7 +189,7 @@ describe("checkout guard", () => {
       });
       assert.equal(pack.ok, true);
       if (!pack.ok) return;
-      assert.equal(pack.amountOre, 200000);
+      assert.equal(pack.amountOre, 190000);
 
       const online = evaluateCheckoutStart({
         productId: "online",

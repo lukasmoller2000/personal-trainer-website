@@ -36,14 +36,14 @@ describe("Stripe payment matching", () => {
     withPriceEnv({ STRIPE_PRICE_PT_5_CLIP: "price_test_pack" }, () => {
       const match = matchStripePaymentToCatalog("pack-5", {
         paymentStatus: "paid",
-        amountTotal: 200000,
+        amountTotal: 190000,
         currency: "dkk",
         priceIds: ["price_test_pack"],
         metadataAmount: 1,
       });
       assert.equal(match.ok, true);
       if (!match.ok) return;
-      assert.equal(match.amountOre, 200000);
+      assert.equal(match.amountOre, 190000);
       assert.equal(match.currency, "dkk");
     });
   });
@@ -91,7 +91,7 @@ describe("Stripe payment matching", () => {
       "pack-5",
       {
         paymentStatus: "paid",
-        amountTotal: 200000,
+        amountTotal: 190000,
         currency: "dkk",
       },
       { priceTier: "vfg_member", vfgMemberVerified: true, chargedAmountOre: 160000 }

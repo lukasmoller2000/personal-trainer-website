@@ -241,7 +241,7 @@ describe("5-clip and online coaching stay unchanged", () => {
     assert.equal(startsCheckoutFromPublicForm(pack), true);
     assert.equal(startsCheckoutFromPublicForm(online), false);
     assert.equal(online.paymentsAvailable, false);
-    assert.equal(resolveCheckoutAmountOre("pack-5", 1), 200000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 1), 190000);
     assert.equal(resolveCheckoutAmountOre("online", 1), null);
 
     const onlineCheckout = evaluateCheckoutStart({
