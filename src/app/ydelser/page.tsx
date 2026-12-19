@@ -13,7 +13,7 @@ import { pageSeo } from "@/lib/seo";
 export const metadata: Metadata = pageSeo("/ydelser", {
   title: "Personlig træning og online coaching i Viborg",
   description:
-    "PT i Viborg Fitness Gym til 450 kr. pr. session (VFG-medlem: 350 kr.), klippekort til 5 træninger for 2.000 kr. (VFG-medlem: 1.600 kr.), eller online coaching til 799 kr./md.",
+    "PT i Viborg Fitness Gym til 450 kr. pr. session (VFG-medlem: 350 kr.), klippekort til 5 træninger for 1.900 kr. (VFG-medlem: 1.600 kr.), eller online coaching til 799 kr./md.",
 });
 
 export default function ServicesPage() {

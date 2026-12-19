@@ -35,10 +35,10 @@ export function getTermsCopy() {
 
   const sessionPrice = session?.price ?? 450;
   const sessionMemberPrice = session?.memberPrice ?? 350;
-  const packPrice = pack?.price ?? 2000;
+  const packPrice = pack?.price ?? 1900;
   const packMemberPrice = pack?.memberPrice ?? 1600;
   const packPerSession =
-    pack?.price != null && pack.sessions ? Math.round(pack.price / pack.sessions) : 400;
+    pack?.price != null && pack.sessions ? Math.round(pack.price / pack.sessions) : 380;
   const onlinePrice = online?.price ?? 799;
 
   const clipExpiry = `Klippekortet gælder ${clipMonths} måneder fra køb.`;

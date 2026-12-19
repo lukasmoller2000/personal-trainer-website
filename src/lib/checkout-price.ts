@@ -11,7 +11,7 @@ export type PriceTier = "standard" | "vfg_member";
 /** Catalog amounts in øre. Online coaching has no member price. */
 export const CHECKOUT_AMOUNTS_ORE = {
   session: { standard: 45000, vfg_member: 35000 },
-  "pack-5": { standard: 200000, vfg_member: 160000 },
+  "pack-5": { standard: 190000, vfg_member: 160000 },
 } as const;
 
 export type CheckoutPricedProductId = keyof typeof CHECKOUT_AMOUNTS_ORE;

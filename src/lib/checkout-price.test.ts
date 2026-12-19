@@ -67,20 +67,20 @@ describe("resolveCheckoutPrice", () => {
     assert.equal(CHECKOUT_AMOUNTS_ORE.session.standard, 45000);
   });
 
-  it("uses 160000 for an active 5-pack member and 200000 otherwise", () => {
+  it("uses 160000 for an active 5-pack member and 190000 otherwise", () => {
     assert.equal(resolveCheckoutPrice({ productId: "pack-5", isVfgMember: true })?.amountOre, 160000);
-    assert.equal(resolveCheckoutPrice({ productId: "pack-5", isVfgMember: false })?.amountOre, 200000);
-    assert.equal(resolveCheckoutPrice({ productId: "pack-5" })?.amountOre, 200000);
+    assert.equal(resolveCheckoutPrice({ productId: "pack-5", isVfgMember: false })?.amountOre, 190000);
+    assert.equal(resolveCheckoutPrice({ productId: "pack-5" })?.amountOre, 190000);
   });
 
   it("treats lookup failure / unverified as standard", () => {
     assert.equal(standardCheckoutAmountOre("session"), 45000);
-    assert.equal(standardCheckoutAmountOre("pack-5"), 200000);
+    assert.equal(standardCheckoutAmountOre("pack-5"), 190000);
     assert.equal(expectedAmountOreForTier("session", "vfg_member", false), 45000);
-    assert.equal(expectedAmountOreForTier("pack-5", "vfg_member", false), 200000);
+    assert.equal(expectedAmountOreForTier("pack-5", "vfg_member", false), 190000);
     assert.equal(expectedAmountOreForTier("session", "standard", true), 45000);
     assert.equal(resolveCheckoutAmountOre("session", 1, false), 45000);
-    assert.equal(resolveCheckoutAmountOre("pack-5", 1, false), 200000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 1, false), 190000);
   });
 
   it("does not invent a member price for online coaching", () => {

@@ -116,7 +116,7 @@ export function siteJsonLd(siteUrl: string) {
           {
             "@type": "Offer",
             name: "5 træninger",
-            price: "2000",
+            price: "1900",
             priceCurrency: "DKK",
           },
         ],

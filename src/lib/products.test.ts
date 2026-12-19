@@ -12,7 +12,7 @@ import {
 import { priceLabel } from "./utils";
 
 describe("products", () => {
-  it("exposes PT at 450, the 5-pack at 2000, and online coaching at 799", () => {
+  it("exposes PT at 450, the 5-pack at 1900, and online coaching at 799", () => {
     const pt = getProduct("session");
     const five = getProduct("pack-5");
     const online = getProduct("online");
@@ -22,14 +22,16 @@ describe("products", () => {
     assert.equal(getProduct("pack-10"), undefined);
     assert.ok(online);
     assert.equal(pt.price, 450);
-    assert.equal(five.price, 2000);
+    assert.equal(five.price, 1900);
     assert.equal(five.sessions, 5);
-    assert.equal((pt.price ?? 0) * 5 - (five.price ?? 0), 250);
-    assert.equal((five.price ?? 0) / five.sessions, 400);
+    assert.equal((pt.price ?? 0) * 5 - (five.price ?? 0), 350);
+    assert.equal((five.price ?? 0) / five.sessions, 380);
     assert.equal((pt.memberPrice ?? 0) * 5 - (five.memberPrice ?? 0), 150);
     assert.equal((five.memberPrice ?? 0) / five.sessions, 320);
-    assert.equal(five.badge, "Spar 250 kr.");
-    assert.equal(five.perks.includes("250 kr. under 5 enkeltbookinger"), true);
+    assert.equal(five.badge, "Spar 350 kr.");
+    assert.equal(five.perks.includes("350 kr. under 5 enkeltbookinger"), true);
+    assert.equal(five.priceNote, "380 kr. pr. træning");
+    assert.equal(five.perks.includes("380 kr. pr. træning"), true);
     assert.equal(online.price, 799);
     assert.equal(pt.memberPrice, 350);
     assert.equal(pt.memberPriceLabel, "VFG-medlem");
@@ -49,7 +51,7 @@ describe("products", () => {
   it("looks up checkout amount from product id and ignores client price", () => {
     assert.equal(resolveCheckoutAmountOre("session", 1), 45000);
     assert.equal(resolveCheckoutAmountOre("session", 1, true), 35000);
-    assert.equal(resolveCheckoutAmountOre("pack-5", 999999), 200000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 999999), 190000);
     assert.equal(resolveCheckoutAmountOre("pack-5", 1, true), 160000);
     assert.equal(resolveCheckoutAmountOre("pack-10"), null);
     assert.equal(resolveCheckoutAmountOre("online", 1), null);

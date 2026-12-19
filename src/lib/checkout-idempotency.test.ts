@@ -164,7 +164,7 @@ describe("5-clip checkout idempotency", () => {
       clientPriceTier: "vfg_member",
       clientAmount: 160000,
     });
-    assert.equal(standard.priced.amountOre, 200000);
+    assert.equal(standard.priced.amountOre, 190000);
     assert.equal(standard.priced.priceTier, "standard");
     assert.equal(standard.claimed.order.vfgMemberVerified, false);
 
@@ -175,12 +175,12 @@ describe("5-clip checkout idempotency", () => {
       clientIsMember: true,
       clientPriceTier: "vfg_member",
     });
-    assert.equal(replay.priced.amountOre, 200000);
+    assert.equal(replay.priced.amountOre, 190000);
     assert.equal(replay.claimed.order.id, standard.claimed.order.id);
     assert.equal(store.pendingCount(customer.email, "pack-5"), 1);
   });
 
-  it("charges 160000 for a verified member and 200000 for standard", async () => {
+  it("charges 160000 for a verified member and 190000 for standard", async () => {
     const memberStore = createMemoryPackOrderStore();
     const standardStore = createMemoryPackOrderStore();
     const memberSessions = createMemoryCheckoutSessions();
@@ -199,7 +199,7 @@ describe("5-clip checkout idempotency", () => {
 
     assert.equal(member.priced.amountOre, 160000);
     assert.equal(member.claimed.order.priceTier, "vfg_member");
-    assert.equal(standard.priced.amountOre, 200000);
+    assert.equal(standard.priced.amountOre, 190000);
     assert.equal(standard.claimed.order.priceTier, "standard");
   });
 
@@ -315,7 +315,7 @@ function webhookSessionEvent(
       object: {
         id: "cs_1",
         payment_status: "paid",
-        amount_total: 200000,
+        amount_total: 190000,
         currency: "dkk",
         payment_intent: "pi_1",
         metadata: { orderId: "ord_pack" },
@@ -331,7 +331,7 @@ function packOrder(overrides: Partial<StripeWebhookOrder> = {}): StripeWebhookOr
     productId: "pack-5",
     priceTier: "standard",
     vfgMemberVerified: false,
-    chargedAmountOre: 200000,
+    chargedAmountOre: 190000,
     ...overrides,
   };
 }

@@ -100,8 +100,8 @@ describe("dev-only Stripe checkout test page", () => {
 
   it("builds a pack-5 payload without a client amount", () => {
     assert.equal(STRIPE_DEV_TEST_PACK5_PRODUCT_ID, "pack-5");
-    assert.equal(resolveCheckoutAmountOre("pack-5", 1), 200000);
-    assert.equal(resolveCheckoutAmountOre("pack-5", 999999), 200000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 1), 190000);
+    assert.equal(resolveCheckoutAmountOre("pack-5", 999999), 190000);
 
     const payload = buildStripeDevCheckoutPayload({
       productId: STRIPE_DEV_TEST_PACK5_PRODUCT_ID,

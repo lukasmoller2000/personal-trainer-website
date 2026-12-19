@@ -98,8 +98,8 @@ describe("terms copy", () => {
     assert.match(terms.memberPrice, /standardprisen/);
     assert.match(terms.prices, /450 kr/);
     assert.match(terms.prices, /VFG-medlem: 350 kr/);
-    assert.match(terms.prices, /2\.000 kr/);
-    assert.match(terms.prices, /400 kr/);
+    assert.match(terms.prices, /1\.900 kr/);
+    assert.match(terms.prices, /380 kr/);
     assert.match(terms.prices, /VFG-medlem: 1\.600 kr/);
     assert.match(terms.prices, /799 kr/);
     assert.doesNotMatch(blob, /ikke slået til/);
