@@ -3,6 +3,8 @@ import { getPrisma } from "@/lib/db";
 import { getProduct } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
 import { isFilled } from "@/lib/validation";
+import { localeFromRequest } from "@/lib/i18n/locale";
+import { localizeProduct } from "@/lib/i18n/dictionaries";
 
 export async function GET(request: NextRequest) {
   const sessionId = request.nextUrl.searchParams.get("session_id")?.trim() ?? "";
@@ -24,14 +26,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ status: "pending" });
   }
 
+  const locale = localeFromRequest(request);
   const product = getProduct(order.productId);
+  const localized = product ? localizeProduct(product, locale) : undefined;
   const sessionBooking = order.bookings.find((row) => row.date && row.time);
 
   return NextResponse.json({
     status: order.status,
-    productName: product?.name ?? order.productId,
+    productName: localized?.name ?? product?.name ?? order.productId,
     productId: order.productId,
-    amountLabel: formatPrice(order.amountOre / 100),
+    amountLabel: formatPrice(order.amountOre / 100, locale),
     date: sessionBooking?.date ?? order.date,
     time: sessionBooking?.time ?? order.time,
     remaining: order.clipCard?.remaining ?? null,

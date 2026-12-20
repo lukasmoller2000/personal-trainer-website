@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { CheckCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
@@ -9,12 +8,17 @@ import { HealthConsentCheckbox } from "@/components/ui/HealthConsentCheckbox";
 import { Honeypot } from "@/components/ui/Honeypot";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
+import { LocaleLink } from "@/components/i18n/LocaleLink";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { contactFormShowsSuccess } from "@/lib/contact-ui";
 import { evaluateHealthConsent, HEALTH_CONSENT } from "@/lib/health-consent";
 import { track } from "@/lib/track";
 import { readErrorMessage } from "@/lib/validation";
+import { localeHeaders, localizeClientError } from "@/lib/i18n/client-fetch";
 
 export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
+  const { locale, t } = useI18n();
+  const healthHint = locale === "en" ? t.health.fieldHint : HEALTH_CONSENT.fieldHint;
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,10 +38,10 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
         <div className="container-custom max-w-xl py-8 text-center">
           <CheckCircle className="mx-auto mb-4 h-12 w-12 text-sage" />
           <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">
-            Tak for din besked
+            {t.contactForm.thanksTitle}
           </h2>
           <p className="mt-3 text-ink/65">
-            Jeg vender tilbage hurtigst muligt på mail eller telefon.
+            {t.contactForm.thanksBody}
           </p>
         </div>
       </AnimatedSection>
@@ -49,9 +53,9 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
       <div className="container-custom max-w-2xl">
         {showHeading && (
           <SectionHeading
-            eyebrow="Kontakt"
-            title="Tag en uforpligtende snak"
-            description="Vil du spørge, før du booker PT eller starter online coaching? Skriv om dit mål, og hvilket program du overvejer."
+            eyebrow={t.contactForm.eyebrow}
+            title={t.contactForm.title}
+            description={t.contactForm.description}
           />
         )}
         <form
@@ -63,6 +67,7 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
             const healthGate = evaluateHealthConsent({
               texts: [formData.message],
               consent: healthConsent,
+              locale,
             });
             if (!healthGate.ok) {
               setError(healthGate.error);
@@ -74,18 +79,27 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
             try {
               const response = await fetch("/api/contact", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: localeHeaders(locale, { "Content-Type": "application/json" }),
                 body: JSON.stringify({ ...formData, healthConsent }),
               });
               if (!contactFormShowsSuccess(response.ok)) {
                 submitLock.current = false;
-                throw new Error(await readErrorMessage(response, "Beskeden kunne ikke sendes"));
+                throw new Error(
+                  localizeClientError(
+                    await readErrorMessage(response, t.contactForm.sendFailed),
+                    locale
+                  )
+                );
               }
               track("contact_submitted");
               setSubmitted(true);
             } catch (err) {
               submitLock.current = false;
-              setError(err instanceof Error ? err.message : "Noget gik galt");
+              setError(
+                err instanceof Error
+                  ? localizeClientError(err.message, locale)
+                  : t.common.somethingWrong
+              );
             } finally {
               setSubmitting(false);
             }
@@ -98,13 +112,13 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
           <div className="grid gap-5 md:grid-cols-2">
             <Field
               id="name"
-              label="Navn"
+              label={t.common.name}
               value={formData.name}
               onChange={(value) => setFormData((prev) => ({ ...prev, name: value }))}
             />
             <Field
               id="phone"
-              label="Telefon"
+              label={t.common.phone}
               type="tel"
               value={formData.phone}
               onChange={(value) => setFormData((prev) => ({ ...prev, phone: value }))}
@@ -112,14 +126,14 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
           </div>
           <Field
             id="email"
-            label="Email"
+            label={t.common.email}
             type="email"
             value={formData.email}
             onChange={(value) => setFormData((prev) => ({ ...prev, email: value }))}
           />
           <div>
             <label htmlFor="message" className="mb-2 block text-sm font-medium text-ink">
-              Besked
+              {t.contactForm.message}
             </label>
             <textarea
               id="message"
@@ -132,11 +146,11 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
                 setFormData((prev) => ({ ...prev, message: event.target.value }))
               }
               className="w-full resize-none rounded-xl border border-sand bg-white px-4 py-3 text-base outline-none ring-sage/40 placeholder:text-ink/35 focus:ring-2"
-              placeholder="Fx personlig træning i Viborg, online coaching, eller hvilket program der passer."
+              placeholder={t.contactForm.placeholder}
               aria-describedby="message-hint"
             />
             <p id="message-hint" className="mt-1.5 text-sm text-ink/55" data-testid="health-field-hint">
-              {HEALTH_CONSENT.fieldHint}
+              {healthHint}
             </p>
           </div>
           <HealthConsentCheckbox checked={healthConsent} onChange={setHealthConsent} />
@@ -146,15 +160,15 @@ export function ContactForm({ showHeading = true }: { showHeading?: boolean }) {
             </p>
           )}
           <p className="text-sm text-ink/50">
-            Når du sender, behandles beskeden efter{" "}
-            <Link href="/privatliv" className="underline underline-offset-2 hover:text-ink">
-              privatlivspolitikken
-            </Link>
+            {t.contactForm.privacyBefore}{" "}
+            <LocaleLink href="/privatliv" className="underline underline-offset-2 hover:text-ink">
+              {t.contactForm.privacyLink}
+            </LocaleLink>
             .
           </p>
           <Button type="submit" size="lg" disabled={submitting}>
             <Send className="h-4 w-4" />
-            {submitting ? "Sender..." : "Send besked"}
+            {submitting ? t.contactForm.sending : t.contactForm.send}
           </Button>
         </form>
       </div>

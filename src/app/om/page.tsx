@@ -10,43 +10,39 @@ import { GymInstagramLink, SocialLinks } from "@/components/layout/SocialLinks";
 import { GymLogo } from "@/components/layout/GymLogo";
 import { siteConfig } from "@/lib/utils";
 import { pageSeo } from "@/lib/seo";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export const metadata: Metadata = pageSeo("/om", {
-  title: "Om Lukas Møller – personlig træner i Viborg",
-  description: `Mød ${siteConfig.trainer} — personlig træner i ${siteConfig.venue}. Over 12 års erfaring med styrketræning. 1:1 PT og online coaching.`,
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  return pageSeo(
+    "/om",
+    {
+      title: t.aboutPage.metaTitle,
+      description: t.aboutPage.metaDescription,
+    },
+    locale
+  );
+}
 
-const philosophy = [
-  {
-    title: "Ærlighed",
-    text: "Ingen mirakelkure. Vi træner det, der virker, og dropper det, der bare ser godt ud.",
-  },
-  {
-    title: "Kontinuitet",
-    text: "Resultater kommer af uger, der kan holdes. Programmet skal passe til dit liv — ikke omvendt.",
-  },
-  {
-    title: "Teknik først",
-    text: "Vi bygger styrke på bevægelser, du kan stole på, så du kan træne uden unødige skader.",
-  },
-];
+export default async function AboutPage() {
+  const t = getDictionary(await getRequestLocale());
 
-export default function AboutPage() {
   return (
     <>
       <section className="bg-ink pt-40 pb-24 text-white md:pt-48 md:pb-32">
         <div className="container-custom">
           <div className="max-w-2xl">
             <p className="mb-8 text-xs font-semibold tracking-[0.22em] text-sage uppercase">
-              Lukas Møller · Personlig træner · Viborg
+              {t.aboutPage.eyebrow}
             </p>
             <h1 className="font-display text-[2.85rem] font-extrabold italic uppercase leading-[0.92] tracking-tight sm:text-6xl md:text-7xl">
-              Jeg ved, hvad der
-              <span className="mt-2 block text-sage">skal til.</span>
+              {t.aboutPage.titleLine1}
+              <span className="mt-2 block text-sage">{t.aboutPage.titleLine2}</span>
             </h1>
             <p className="mt-10 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg md:mt-12 md:text-xl">
-              Jeg hjælper dig med at gøre træningen enkel og målrettet, så du ved, hvad du skal
-              gøre, hvorfor du gør det, og hvordan du bliver ved med at rykke dig.
+              {t.aboutPage.intro}
             </p>
           </div>
         </div>
@@ -57,7 +53,7 @@ export default function AboutPage() {
           <div className="relative aspect-[473/922] self-start overflow-hidden rounded-2xl bg-ink">
             <Image
               src="/images/lukas-portrait.png"
-              alt={`${siteConfig.trainer}, personlig træner i ${siteConfig.venue}`}
+              alt={t.aboutTeaser.portraitAlt}
               fill
               priority
               className="object-cover object-top"
@@ -66,29 +62,24 @@ export default function AboutPage() {
           </div>
           <div>
             <span className="mb-4 inline-block text-xs font-semibold uppercase tracking-[0.22em] text-ink/45">
-              Hvem
+              {t.aboutPage.who}
             </span>
             <h2 className="font-display text-3xl font-extrabold italic tracking-tight text-ink sm:text-4xl md:text-5xl">
-              Jeg hedder Lukas.
+              {t.aboutPage.nameLine}
               <span className="mt-1 block">
-                Jeg hjælper dig med at bygge en{" "}
-                <span className="text-sage">hverdag, der holder</span>.
+                {t.aboutPage.headlineBefore}{" "}
+                <span className="text-sage">{t.aboutPage.headlineAccent}</span>
+                {t.aboutPage.headlineAfter}
               </span>
             </h2>
             <p className="mt-6 text-base leading-relaxed text-ink/65 md:text-lg">
-              Jeg har over 12 års erfaring med styrketræning og bruger den erfaring til at gøre
-              træningen enkel, målrettet og realistisk. Fokus er på teknik, progression og en plan,
-              der passer til dit niveau og dine mål.
+              {t.aboutPage.p1}
             </p>
             <p className="mt-4 text-base leading-relaxed text-ink/65 md:text-lg">
-              Jeg arbejder med personlig træning og online coaching. Det handler om styrke, fedttab
-              og en træningshverdag, der faktisk kan holdes — ikke et program, du dropper efter tre
-              uger.
+              {t.aboutPage.p2}
             </p>
             <p className="mt-4 text-base leading-relaxed text-ink/65 md:text-lg">
-              Det er til dig, der vil træne seriøst uden at gøre det til et sideshow — uanset om du
-              er i gang, eller skal i gang. Personlig træning foregår 1:1 i Viborg Fitness Gym.
-              Online coaching er til dig, der træner selv.
+              {t.aboutPage.p3}
             </p>
             <div className="mt-10 mb-6 flex items-center gap-3">
               <GymLogo size={56} />
@@ -100,7 +91,7 @@ export default function AboutPage() {
                   className="text-sm font-medium text-ink hover:text-sage"
                 >
                   {siteConfig.venue}
-                  <span className="block text-ink/50">Træningssted: {siteConfig.address}</span>
+                  <span className="block text-ink/50">{t.common.trainingVenue}: {siteConfig.address}</span>
                 </a>
                 <GymInstagramLink className="mt-1 block text-sm text-ink/50 hover:text-sage" />
               </div>
@@ -116,9 +107,9 @@ export default function AboutPage() {
         <div className="container-custom">
           <SectionHeading
             light
-            eyebrow="Min rejse"
-            title="Det her er ikke bare teori."
-            description="Jeg har selv lagt timerne i gymmet, lavet fejlene og fundet ud af, hvad der faktisk virker. Nu bruger jeg den erfaring til at hjælpe dig med at gøre det samme — bare med en klarere vej."
+            eyebrow={t.aboutPage.storyEyebrow}
+            title={t.aboutPage.storyTitle}
+            description={t.aboutPage.storyDescription}
           />
           <SiteVideo
             src="/videos/min-rejse.mp4"
@@ -133,9 +124,9 @@ export default function AboutPage() {
 
       <AnimatedSection className="bg-sand/50">
         <div className="container-custom">
-          <SectionHeading eyebrow="Filosofi" title="Sådan arbejder jeg" />
+          <SectionHeading eyebrow={t.aboutPage.philosophyEyebrow} title={t.aboutPage.philosophyTitle} />
           <div className="grid gap-8 md:grid-cols-3">
-            {philosophy.map((item) => (
+            {t.aboutPage.philosophy.map((item) => (
               <div key={item.title} className="border-t border-ink/10 pt-5">
                 <h3 className="font-display text-xl font-semibold tracking-tight text-ink">
                   {item.title}
@@ -151,12 +142,12 @@ export default function AboutPage() {
         <div className="container-custom grid items-start gap-14 md:grid-cols-2 md:gap-16 lg:gap-20">
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">
-              Hvordan træningen foregår
+              {t.aboutPage.howTitle}
             </h2>
             <div className="mt-8 flex items-start gap-5">
               <GymLogo size={72} />
               <p className="leading-relaxed text-ink/65">
-                Vi mødes i{" "}
+                {t.aboutPage.howBodyBefore}{" "}
                 <a
                   href={siteConfig.gymUrl}
                   target="_blank"
@@ -165,25 +156,23 @@ export default function AboutPage() {
                 >
                   Viborg Fitness Gym
                 </a>
-                , træningssted Falkevej 16B. Træningen foregår 1:1 og tager udgangspunkt i dine mål, dit niveau og
-                det, du gerne vil opnå.
+                {t.aboutPage.howBodyAfter}
               </p>
             </div>
           </div>
           <div>
             <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">
-              En plan, der passer til dig
+              {t.aboutPage.planTitle}
             </h2>
             <p className="mt-8 leading-relaxed text-ink/65">
-              Du får en klar plan for din træning og ved, hvad du skal arbejde med. Vi følger din
-              udvikling og justerer undervejs, så planen fortsat passer til dig og din hverdag.
+              {t.aboutPage.planBody}
             </p>
             <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row">
               <Button href="/booking?produkt=session" trackEvent="pt_cta_clicked">
-                Book personlig træning
+                {t.hero.bookPt}
               </Button>
               <Button href="/kontakt" variant="outline">
-                Tag en uforpligtende snak
+                {t.hero.talk}
               </Button>
             </div>
           </div>

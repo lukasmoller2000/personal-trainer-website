@@ -1,38 +1,20 @@
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-const steps = [
-  {
-    number: "01",
-    title: "Vælg din løsning",
-    text: "Start med personlig træning eller Online Coaching – alt efter hvad der passer bedst til dig.",
-  },
-  {
-    number: "02",
-    title: "Vi finder dine mål",
-    text: "Vi tager udgangspunkt i dig, din hverdag og det, du gerne vil opnå.",
-  },
-  {
-    number: "03",
-    title: "Du får en plan",
-    text: "Du får en konkret plan, så du altid ved, hvad næste skridt er.",
-  },
-  {
-    number: "04",
-    title: "Vi følger op",
-    text: "Vi følger din udvikling, laver justeringer og sørger for, at du bliver ved med at rykke dig.",
-  },
-];
+export async function HowItWorks() {
+  const t = getDictionary(await getRequestLocale());
+  const steps = t.howItWorks.steps;
 
-export function HowItWorks() {
   return (
     <AnimatedSection className="bg-ink text-cream">
       <div className="container-custom">
         <SectionHeading
           light
-          eyebrow="Sådan virker det"
-          title="Sådan kommer du i gang"
-          description="Du vælger den løsning, der passer til dine mål. Jeg sørger for planen, strukturen og opfølgningen."
+          eyebrow={t.howItWorks.eyebrow}
+          title={t.howItWorks.title}
+          description={t.howItWorks.description}
         />
 
         <ol className="grid grid-cols-1 lg:grid-cols-4 lg:gap-8">

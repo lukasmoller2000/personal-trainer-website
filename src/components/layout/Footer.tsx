@@ -1,28 +1,32 @@
-import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { Logo } from "@/components/layout/Logo";
 import { SocialLinks } from "@/components/layout/SocialLinks";
 import { GymLogo } from "@/components/layout/GymLogo";
 import { Button } from "@/components/ui/Button";
+import { LocaleLink } from "@/components/i18n/LocaleLink";
 import { siteConfig } from "@/lib/utils";
 import { companyAddressLines, getCompanyConfig } from "@/lib/commerce";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-const footerLinks = [
-  { label: "Forside", href: "/" },
-  { label: "Ydelser", href: "/ydelser" },
-  { label: "Booking", href: "/booking" },
-  { label: "Om", href: "/om" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Kontakt", href: "/kontakt" },
-];
-
-const legalLinks = [
-  { label: "Vilkår", href: "/vilkaar" },
-  { label: "Privatliv", href: "/privatliv" },
-];
-
-export function Footer() {
+export async function Footer() {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
   const company = getCompanyConfig();
+
+  const footerLinks = [
+    { label: t.nav.home, href: "/" },
+    { label: t.nav.services, href: "/ydelser" },
+    { label: t.nav.booking, href: "/booking" },
+    { label: t.nav.about, href: "/om" },
+    { label: t.nav.faq, href: "/faq" },
+    { label: t.nav.contact, href: "/kontakt" },
+  ];
+
+  const legalLinks = [
+    { label: t.footer.terms, href: "/vilkaar" },
+    { label: t.footer.privacy, href: "/privatliv" },
+  ];
 
   return (
     <footer className="bg-ink text-cream">
@@ -31,9 +35,7 @@ export function Footer() {
           <div className="min-w-0">
             <Logo inverted size="footer" />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-cream/55">
-              {company.name} · Personlig træning i {siteConfig.location}.
-              <br />
-              Målrettet 1:1 træning med fokus på muskelopbygning, styrke og fedttab.
+              {company.name} · {t.footer.blurb}
             </p>
             {company.cvr ? (
               <p className="mt-2 text-sm leading-relaxed text-cream/70">
@@ -56,23 +58,23 @@ export function Footer() {
 
           <div className="min-w-0">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-cream/70">
-              Navigation
+              {t.footer.navigation}
             </h2>
             <ul className="mt-4 space-y-2.5">
               {footerLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-cream/70 transition-colors hover:text-cream">
+                  <LocaleLink href={link.href} className="text-cream/70 transition-colors hover:text-cream">
                     {link.label}
-                  </Link>
+                  </LocaleLink>
                 </li>
               ))}
             </ul>
             <ul className="mt-8 space-y-2.5">
               {legalLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-cream/70 transition-colors hover:text-cream">
+                  <LocaleLink href={link.href} className="text-cream/70 transition-colors hover:text-cream">
                     {link.label}
-                  </Link>
+                  </LocaleLink>
                 </li>
               ))}
             </ul>
@@ -80,7 +82,7 @@ export function Footer() {
 
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-cream/70">
-              Kontakt
+              {t.footer.contact}
             </h2>
             <ul className="mt-4 space-y-3 text-cream/70">
               <li>
@@ -114,48 +116,52 @@ export function Footer() {
                   {siteConfig.venue}
                 </a>
               </p>
-              <p className="mt-1 text-cream/70">Træningssted: {siteConfig.address}</p>
-              <p className="mt-1 text-cream/55">Åbent {siteConfig.hours}</p>
+              <p className="mt-1 text-cream/70">
+                {t.common.trainingVenue}: {siteConfig.address}
+              </p>
+              <p className="mt-1 text-cream/55">
+                {t.common.open} {t.hours}
+              </p>
               <a
                 href={siteConfig.links.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-2 inline-block text-cream/55 hover:text-sage"
               >
-                Instagram: Viborg Fitness Gym
+                {t.footer.instagramGym}
               </a>
             </div>
           </div>
 
           <div className="min-w-0">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-cream/70">
-              Book
+              {t.footer.book}
             </h2>
             <p className="mt-4 mb-5 text-sm leading-relaxed text-cream/70">
-              Book 1:1 i Viborg, eller start online coaching.
+              {t.footer.bookBody}
             </p>
             <Button
               href="/booking?produkt=session"
               trackEvent="pt_cta_clicked"
               className="whitespace-nowrap"
             >
-              Book personlig træning
+              {t.footer.bookPt}
             </Button>
             <p className="mt-4 text-sm text-cream/55">
-              <Link href="/booking?produkt=online" className="hover:text-cream">
-                Online coaching
-              </Link>
+              <LocaleLink href="/booking?produkt=online" className="hover:text-cream">
+                {t.footer.online}
+              </LocaleLink>
               {" · "}
-              <Link href="/kontakt" className="hover:text-cream">
-                Tag en snak
-              </Link>
+              <LocaleLink href="/kontakt" className="hover:text-cream">
+                {t.footer.talk}
+              </LocaleLink>
             </p>
           </div>
         </div>
 
         <div className="mt-14 border-t border-white/10 pt-6 text-sm">
           <p className="text-cream/70">
-            © {new Date().getFullYear()} {siteConfig.name}. Alle rettigheder forbeholdes.
+            © {new Date().getFullYear()} {siteConfig.name}. {t.footer.rights}
           </p>
         </div>
       </div>

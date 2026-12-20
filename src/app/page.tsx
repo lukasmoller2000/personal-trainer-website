@@ -9,8 +9,12 @@ import { Testimonials } from "@/components/sections/Testimonials";
 import { AboutTeaser } from "@/components/sections/AboutTeaser";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { pageSeo } from "@/lib/seo";
+import { getRequestLocale } from "@/lib/i18n/locale";
 
-export const metadata: Metadata = pageSeo("/");
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  return pageSeo("/", {}, locale);
+}
 
 export default function HomePage() {
   return (

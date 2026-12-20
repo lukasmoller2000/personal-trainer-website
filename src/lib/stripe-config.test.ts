@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { NextRequest } from "next/server";
 import { middleware } from "../middleware";
 import {
   classifyStripePublishableKey,
@@ -123,7 +124,10 @@ describe("Stripe test-key guards", () => {
   it("blocks the dev endpoint in production and with live keys", () => {
     withEnv({ NODE_ENV: "production", VERCEL_ENV: "production" }, () => {
       assert.equal(isStripeDevEndpointAllowed(), false);
-      assert.equal(middleware().status, 404);
+      assert.equal(
+        middleware(new NextRequest("https://lukasmoller.dk/dev/stripe-test")).status,
+        404
+      );
     });
     withEnv(
       {

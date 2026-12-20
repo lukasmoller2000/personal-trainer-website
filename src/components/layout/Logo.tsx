@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
+import { LocaleLink } from "@/components/i18n/LocaleLink";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { cn, siteConfig } from "@/lib/utils";
 
 /** Official lockup: LM monogram + wordmark. Intrinsic 891×179 (transparent PNG). */
@@ -19,10 +22,13 @@ export function Logo({
   size?: keyof typeof imageSizes;
   className?: string;
 }) {
+  const { t } = useI18n();
+  const label = `${siteConfig.name} — ${t.role}`;
+
   return (
-    <Link
+    <LocaleLink
       href="/"
-      aria-label={`${siteConfig.name} — Personlig træner`}
+      aria-label={label}
       className={cn(
         "group inline-flex min-h-11 shrink-0 items-center transition-opacity duration-200 hover:opacity-90",
         className,
@@ -31,7 +37,7 @@ export function Logo({
       <span className="nav-logo-lockup">
         <Image
           src="/images/lukas-moller-logo.png"
-          alt={`${siteConfig.name} — Personlig træner`}
+          alt={label}
           width={LOGO_WIDTH}
           height={LOGO_HEIGHT}
           sizes={size === "footer" ? "228px" : "180px"}
@@ -40,6 +46,6 @@ export function Logo({
           className={cn(imageSizes[size], "bg-transparent")}
         />
       </span>
-    </Link>
+    </LocaleLink>
   );
 }

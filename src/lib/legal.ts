@@ -17,13 +17,14 @@ import {
 } from "@/lib/commerce";
 import { getProduct } from "@/lib/products";
 import { siteConfig } from "@/lib/utils";
+import { getEnglishPrivacyCopy, getEnglishTermsCopy } from "@/lib/legal-en";
 
 function formatKr(amount: number) {
   const formatted = new Intl.NumberFormat("da-DK", { maximumFractionDigits: 0 }).format(amount);
   return `${formatted} kr.`;
 }
 
-export function getTermsCopy() {
+function danishTermsCopy() {
   const company = getCompanyConfig();
   const hours = getCancellationHours();
   const clipMonths = getClipExpiryMonths();
@@ -85,8 +86,8 @@ export function getTermsCopy() {
     online:
       "Online Coaching sendes i dag som forespørgsel. Forløbet er beskrevet som et løbende månedligt forløb, der opsiges måneden ud. Opsigelse sker ved at skrive eller ringe. Der sælges ikke et abonnement med automatisk fornyelse på siden nu. Hvis et løbende abonnement senere sælges online, skal kunden have en reel mulighed for at opsige online.",
     onlineCancelRequiredIfSubscription: ONLINE_CANCEL_REQUIRED_IF_SUBSCRIPTION,
-    sessionDuration: sessionDuration.copy,
-    sessionNotAPromise: sessionDuration.notAPromise,
+    sessionDuration: sessionDuration.copy as string,
+    sessionNotAPromise: sessionDuration.notAPromise as string,
     healthDisclaimer:
       "Personlig træning og online coaching er ikke lægelig rådgivning og erstatter ikke undersøgelse eller behandling hos læge eller andet sundhedspersonale. Fortæl mig om skader, sygdom eller andet helbred, der kan påvirke træningen, så jeg kan tilpasse forløbet. Er du i tvivl om, om aktiviteten er forsvarlig for dig, så spørg læge eller andet relevant sundhedspersonale, før du går i gang. Får du alvorligt ubehag eller smerter, skal du stoppe træningen og søge relevant hjælp.",
     liability:
@@ -94,7 +95,7 @@ export function getTermsCopy() {
   };
 }
 
-export function getPrivacyCopy() {
+function danishPrivacyCopy() {
   const company = getCompanyConfig();
   const clipMonths = getClipExpiryMonths();
 
@@ -161,5 +162,13 @@ export function getPrivacyCopy() {
   };
 }
 
-export type TermsCopy = ReturnType<typeof getTermsCopy>;
-export type PrivacyCopy = ReturnType<typeof getPrivacyCopy>;
+export function getTermsCopy(locale: "da" | "en" = "da"): TermsCopy {
+  return locale === "en" ? getEnglishTermsCopy() : danishTermsCopy();
+}
+
+export function getPrivacyCopy(locale: "da" | "en" = "da"): PrivacyCopy {
+  return locale === "en" ? getEnglishPrivacyCopy() : danishPrivacyCopy();
+}
+
+export type TermsCopy = ReturnType<typeof danishTermsCopy>;
+export type PrivacyCopy = ReturnType<typeof danishPrivacyCopy>;

@@ -21,7 +21,11 @@ Kopiér `.env.example` til `.env.local` og udfyld nøglerne nedenfor, når du vi
 - `/om` — Om træneren
 - `/faq` — Spørgsmål
 - `/kontakt` — Kontakt
+- `/en` — English version of the site (also `/en/ydelser`, `/en/booking`, …)
+- `/?lang=en` — redirects to `/en`
 - `/admin` — Kun hvis `ADMIN_PASSWORD` er sat (ellers 404)
+
+Sprogvalg gemmes i `localStorage` (`lm_lang`) og en cookie, så et direkte engelsk link som `https://lukasmoller.dk/en` kan bruges i TikTok/Instagram/YouTube-bio. Dansk forbliver standardsprog på de eksisterende URL'er.
 
 ## Tilpasning
 

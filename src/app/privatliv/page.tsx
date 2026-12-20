@@ -4,23 +4,44 @@ import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { pageSeo } from "@/lib/seo";
 import { companyAddressLines } from "@/lib/commerce";
 import { getPrivacyCopy } from "@/lib/legal";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export const metadata: Metadata = pageSeo("/privatliv", {
-  title: "Privatlivspolitik",
-  description: "Hvordan Lukas Møller behandler personoplysninger.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  return pageSeo(
+    "/privatliv",
+    {
+      title: t.legalPages.privacyTitle,
+      description: t.legalPages.privacyDescription,
+    },
+    locale
+  );
+}
 
-export default function PrivacyPage() {
-  const privacy = getPrivacyCopy();
+export default async function PrivacyPage() {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  const privacy = getPrivacyCopy(locale);
 
   return (
     <>
-      <PageHero eyebrow="Jura" title="Privatlivspolitik" description="Senest opdateret: september 2026" />
+      <PageHero
+        eyebrow={t.legalPages.eyebrow}
+        title={t.legalPages.privacyTitle}
+        description={t.legalPages.updated}
+      />
       <AnimatedSection>
         <div className="container-custom max-w-3xl space-y-8 leading-relaxed text-ink/75">
+          {t.legalPages.translationNote ? (
+            <p className="rounded-2xl border border-sand bg-white px-5 py-4 text-sm text-ink/70">
+              {t.legalPages.translationNote}
+            </p>
+          ) : null}
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              1. Dataansvarlig
+              {t.legalPages.controller}
             </h2>
             <p>{privacy.controller}</p>
             <p className="mt-3">
@@ -42,16 +63,16 @@ export default function PrivacyPage() {
                   <br />
                 </>
               ) : null}
-              Email: {privacy.email}
+              {t.common.email}: {privacy.email}
               <br />
-              Telefon: {privacy.phone}
+              {t.common.phone}: {privacy.phone}
             </p>
             <p className="mt-3">{privacy.venueNote}</p>
           </section>
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              2. Hvilke oplysninger vi behandler
+              {t.legalPages.data}
             </h2>
             <p>{privacy.processingIntro}</p>
             <p className="mt-3">{privacy.contactAndBooking}</p>
@@ -63,21 +84,21 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              3. Betaling
+              {t.legalPages.payment}
             </h2>
             <p>{privacy.payment}</p>
           </section>
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              4. VFG-medlemskab
+              {t.legalPages.membership}
             </h2>
             <p>{privacy.membership}</p>
           </section>
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              5. Formål
+              {t.legalPages.purpose}
             </h2>
             <p>{privacy.purpose}</p>
             <p className="mt-3">{privacy.purposePayment}</p>
@@ -85,7 +106,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              6. Retsgrundlag
+              {t.legalPages.legalBasis}
             </h2>
             <p>{privacy.legalBasis}</p>
             <p className="mt-3">{privacy.healthWithdrawal}</p>
@@ -93,7 +114,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              7. Databehandlere og videregivelse
+              {t.legalPages.processors}
             </h2>
             {privacy.processorItems.map((item) => (
               <p key={item} className="mt-3 first:mt-0">
@@ -105,7 +126,7 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              8. Opbevaring
+              {t.legalPages.retention}
             </h2>
             <p>{privacy.retention}</p>
             {privacy.retentionItems.map((item) => (
@@ -117,14 +138,14 @@ export default function PrivacyPage() {
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              9. Cookies og måling
+              {t.legalPages.cookies}
             </h2>
             <p>{privacy.cookies}</p>
           </section>
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              10. Dine rettigheder
+              {t.legalPages.rights}
             </h2>
             <p>
               {privacy.rights} (

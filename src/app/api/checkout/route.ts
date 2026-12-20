@@ -27,8 +27,9 @@ import {
 } from "@/lib/vfg-membership";
 import { getSlotsForDate, isBookableDate } from "@/lib/availability";
 import { getClientKey, rateLimit } from "@/lib/rate-limit";
-import { bookingCancelQuery } from "@/lib/payment-result";
 import { getSiteUrl } from "@/lib/utils";
+import { localizePath, parseLocale } from "@/lib/i18n/config";
+import { localeFromRequest } from "@/lib/i18n/locale";
 import {
   evaluateHealthConsent,
   healthConsentWrite,
@@ -161,6 +162,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: healthGate.error }, { status: 400 });
   }
   const paymentToken = readString(body, "paymentToken").trim();
+  const locale = parseLocale(readString(body, "locale") || localeFromRequest(request));
   const birthYearRaw = body.birthYear;
   const earlyPerformanceRequested = body.earlyPerformanceRequested === true;
   const clientAmount = typeof body.amount === "number" ? body.amount : undefined;
@@ -265,8 +267,9 @@ export async function POST(request: NextRequest) {
           mode: STRIPE_CHECKOUT_MODE,
           customer_email: order.customerEmail,
           client_reference_id: order.id,
-          success_url: `${siteUrl}/booking/bekraeftelse?session_id={CHECKOUT_SESSION_ID}`,
-          cancel_url: `${siteUrl}${bookingPaymentCancelPath(paymentToken)}`,
+          locale: locale === "en" ? "en" : "da",
+          success_url: `${siteUrl}${localizePath("/booking/bekraeftelse", locale)}?session_id={CHECKOUT_SESSION_ID}`,
+          cancel_url: `${siteUrl}${localizePath(bookingPaymentCancelPath(paymentToken).split("?")[0], locale)}?${bookingPaymentCancelPath(paymentToken).split("?")[1] ?? ""}`,
           expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
           metadata: safeCheckoutMetadata({
             productId: order.productId,
@@ -387,8 +390,9 @@ export async function POST(request: NextRequest) {
         mode: STRIPE_CHECKOUT_MODE,
         customer_email: email.trim(),
         client_reference_id: order.id,
-        success_url: `${siteUrl}/booking/bekraeftelse?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${siteUrl}${bookingCancelQuery(productId)}`,
+        locale: locale === "en" ? "en" : "da",
+        success_url: `${siteUrl}${localizePath("/booking/bekraeftelse", locale)}?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${siteUrl}${localizePath("/booking", locale)}?produkt=${encodeURIComponent(productId)}&betaling=annulleret`,
         expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
         metadata: safeCheckoutMetadata({
           productId,

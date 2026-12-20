@@ -1,5 +1,9 @@
-import { cn, formatPrice } from "@/lib/utils";
+"use client";
+
+import { cn, approxEurAmount, formatPrice } from "@/lib/utils";
 import type { Product } from "@/lib/products";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { interpolate } from "@/lib/i18n/dictionaries";
 
 type ProductPriceSize = "card" | "aside" | "compact";
 
@@ -14,11 +18,16 @@ export function ProductPrice({
   premium?: boolean;
   className?: string;
 }) {
-  const price = formatPrice(product.price);
+  const { locale, t } = useI18n();
+  const price = formatPrice(product.price, locale);
   if (!price) return null;
 
-  const memberPrice = formatPrice(product.memberPrice);
-  const memberLabel = product.memberPriceLabel ?? "VFG-medlem";
+  const memberPrice = formatPrice(product.memberPrice, locale);
+  const memberLabel = product.memberPriceLabel ?? t.stats.member;
+  const eurNote =
+    locale === "en" && product.price != null
+      ? `${interpolate(t.common.approxEur, { amount: approxEurAmount(product.price) })} · ${t.common.billedInDkk}`
+      : null;
 
   return (
     <div className={className}>
@@ -39,6 +48,16 @@ export function ProductPrice({
           </span>
         )}
       </p>
+      {eurNote ? (
+        <p
+          className={cn(
+            size === "compact" ? "mt-0.5 text-[11px] text-ink/45" : "mt-1 text-xs",
+            size !== "compact" && (premium ? "text-white/55" : "text-ink/45")
+          )}
+        >
+          {eurNote}
+        </p>
+      ) : null}
       {product.priceNote && (
         <p
           className={cn(

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 const SHOW_AFTER_PX = 400;
 
@@ -11,6 +12,7 @@ function prefersReducedMotion() {
 }
 
 export function ScrollToTop() {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function ScrollToTop() {
   return (
     <button
       type="button"
-      aria-label="Rul til toppen"
+      aria-label={t.common.scrollTop}
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       onClick={handleClick}
