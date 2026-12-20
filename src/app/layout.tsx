@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Archivo, Outfit } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { siteConfig } from "@/lib/utils";
@@ -98,16 +99,20 @@ export default async function RootLayout({
         />
         <Suspense fallback={null}>
           <LocaleProvider locale={locale}>
-            <a
-              href="#indhold"
-              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-sage focus:px-4 focus:py-2 focus:text-ink"
-            >
-              {t.skipToContent}
-            </a>
-            <Navbar />
+            <SiteChrome>
+              <a
+                href="#indhold"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-sage focus:px-4 focus:py-2 focus:text-ink"
+              >
+                {t.skipToContent}
+              </a>
+              <Navbar />
+            </SiteChrome>
             <main id="indhold">{children}</main>
-            <Footer />
-            <ScrollToTop />
+            <SiteChrome>
+              <Footer />
+              <ScrollToTop />
+            </SiteChrome>
           </LocaleProvider>
         </Suspense>
       </body>
