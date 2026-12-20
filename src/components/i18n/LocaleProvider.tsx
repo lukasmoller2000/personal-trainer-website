@@ -14,6 +14,7 @@ import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
   LOCALE_STORAGE_KEY,
+  defaultLocaleForHost,
   isEnglishPath,
   isLocale,
   localizeHref,
@@ -86,7 +87,9 @@ export function LocaleProvider({
     if (isEnglishPath(window.location.pathname)) return;
     if (pathname.startsWith("/admin")) return;
     const stored = readStoredLocale();
-    if (stored !== "en") return;
+    if (stored === "da") return;
+    const hostDefault = defaultLocaleForHost(window.location.hostname);
+    if (stored !== "en" && hostDefault !== "en") return;
     const search = window.location.search;
     router.replace(`${localizePath(window.location.pathname, "en")}${search}`);
   }, [pathname, router]);

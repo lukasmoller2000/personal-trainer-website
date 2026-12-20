@@ -1,7 +1,5 @@
 import type { MetadataRoute } from "next";
-
-/** Public origin only. Do not read env here — missing/invalid SITE_URL 500s /sitemap.xml. */
-const SITEMAP_ORIGIN = "https://www.lukasmoller.dk";
+import { COM_SITE_ORIGIN, DK_SITE_ORIGIN } from "@/lib/i18n/config";
 
 const SITEMAP_PATHS = [
   "/",
@@ -15,31 +13,28 @@ const SITEMAP_PATHS = [
   "/blueprint",
 ] as const;
 
-function sitemapUrl(path: string) {
-  return path === "/" ? SITEMAP_ORIGIN : `${SITEMAP_ORIGIN}${path}`;
+function sitemapUrl(origin: string, path: string) {
+  return path === "/" ? origin : `${origin}${path}`;
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const danish = SITEMAP_PATHS.map((path) => ({
-    url: sitemapUrl(path),
-    lastModified: "2026-09-01",
-    changeFrequency: (path === "/" || path === "/booking" ? "weekly" : "monthly") as
-      | "weekly"
-      | "monthly",
-    priority: path === "/" ? 1 : path === "/booking" ? 0.9 : 0.7,
-  }));
-
-  const english = SITEMAP_PATHS.map((path) => {
-    const enPath = path === "/" ? "/en" : `/en${path}`;
+function entriesFor(origin: string, prefixEn: boolean) {
+  return SITEMAP_PATHS.map((path) => {
+    const localized = prefixEn ? (path === "/" ? "/en" : `/en${path}`) : path;
     return {
-      url: sitemapUrl(enPath),
+      url: sitemapUrl(origin, localized),
       lastModified: "2026-09-01",
       changeFrequency: (path === "/" || path === "/booking" ? "weekly" : "monthly") as
         | "weekly"
         | "monthly",
-      priority: path === "/" ? 0.9 : path === "/booking" ? 0.8 : 0.6,
+      priority: path === "/" ? (prefixEn ? 0.9 : 1) : path === "/booking" ? 0.9 : 0.7,
     };
   });
+}
 
-  return [...danish, ...english];
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    ...entriesFor(DK_SITE_ORIGIN, false),
+    ...entriesFor(DK_SITE_ORIGIN, true),
+    ...entriesFor(COM_SITE_ORIGIN, true),
+  ];
 }

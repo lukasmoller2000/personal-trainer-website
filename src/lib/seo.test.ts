@@ -16,9 +16,9 @@ describe("seo", () => {
     assert.equal(meta.openGraph?.url, "/ydelser");
     assert.equal(meta.openGraph?.title, "Ydelser");
     assert.deepEqual(meta.alternates?.languages, {
-      da: "/ydelser",
-      en: "/en/ydelser",
-      "x-default": "/ydelser",
+      da: "https://www.lukasmoller.dk/ydelser",
+      en: "https://lukasmoller.com/en/ydelser",
+      "x-default": "https://lukasmoller.com/en/ydelser",
     });
   });
 
@@ -72,6 +72,15 @@ describe("seo", () => {
       "https://www.lukasmoller.dk/en/vilkaar",
       "https://www.lukasmoller.dk/en/privatliv",
       "https://www.lukasmoller.dk/en/blueprint",
+      "https://lukasmoller.com/en",
+      "https://lukasmoller.com/en/ydelser",
+      "https://lukasmoller.com/en/booking",
+      "https://lukasmoller.com/en/om",
+      "https://lukasmoller.com/en/faq",
+      "https://lukasmoller.com/en/kontakt",
+      "https://lukasmoller.com/en/vilkaar",
+      "https://lukasmoller.com/en/privatliv",
+      "https://lukasmoller.com/en/blueprint",
     ]);
     assert.equal(
       urls.some((url) => /\/(admin|api\/|dev\/|booking\/betaling)/.test(url)),

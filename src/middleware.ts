@@ -4,9 +4,11 @@ import {
   LOCALE_COOKIE,
   LOCALE_HEADER,
   LOCALE_QUERY,
+  defaultLocaleForHost,
   isEnglishPath,
   isLocale,
   localizePath,
+  normalizeHost,
   stripLocalePrefix,
   type Locale,
 } from "@/lib/i18n/config";
@@ -45,20 +47,36 @@ function rewriteEnglish(request: NextRequest) {
   );
 }
 
+function redirectToLocale(request: NextRequest, locale: Locale) {
+  const url = request.nextUrl.clone();
+  url.pathname = localizePath(stripLocalePrefix(request.nextUrl.pathname), locale);
+  return withLocale(NextResponse.redirect(url), locale);
+}
+
 function isPublicPage(pathname: string) {
   if (pathname.startsWith("/api") || pathname.startsWith("/admin") || pathname.startsWith("/dev")) {
     return false;
   }
   if (pathname.startsWith("/_next")) return false;
+  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return false;
   return true;
+}
+
+function requestHostname(request: NextRequest) {
+  return normalizeHost(
+    request.headers.get("x-forwarded-host") ||
+      request.headers.get("host") ||
+      request.nextUrl.hostname
+  );
 }
 
 /**
  * Production (and `next start`) must 404 /dev and /api/dev.
  * notFound() in the App Router can still emit HTTP 200 with 404 UI.
  *
- * Danish stays on unprefixed URLs. English is served from /en via rewrite
- * so existing pages do not need a second route tree.
+ * lukasmoller.dk defaults to Danish on unprefixed URLs.
+ * lukasmoller.com defaults to English via /en, unless the visitor
+ * explicitly switched to Danish.
  */
 export function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
@@ -81,7 +99,10 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  const hostDefault = defaultLocaleForHost(requestHostname(request));
+  const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
   const langQuery = searchParams.get(LOCALE_QUERY);
+
   if (isLocale(langQuery)) {
     const url = request.nextUrl.clone();
     url.searchParams.delete(LOCALE_QUERY);
@@ -93,11 +114,12 @@ export function middleware(request: NextRequest) {
     return rewriteEnglish(request);
   }
 
-  const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
-  if (cookieLocale === "en") {
-    const url = request.nextUrl.clone();
-    url.pathname = localizePath(pathname, "en");
-    return withLocale(NextResponse.redirect(url), "en");
+  if (cookieLocale === "da") {
+    return nextWithLocale(request, "da");
+  }
+
+  if (cookieLocale === "en" || hostDefault === "en") {
+    return redirectToLocale(request, "en");
   }
 
   return nextWithLocale(request, "da");

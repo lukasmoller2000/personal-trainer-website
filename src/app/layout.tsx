@@ -5,11 +5,11 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
-import { getSiteUrl, siteConfig } from "@/lib/utils";
+import { siteConfig } from "@/lib/utils";
 import { siteJsonLd } from "@/lib/seo";
-import { getRequestLocale } from "@/lib/i18n/locale";
+import { getRequestLocale, getRequestOrigin } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { htmlLang, ogLocale } from "@/lib/i18n/config";
+import { hreflangLanguages, htmlLang, ogLocale } from "@/lib/i18n/config";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -26,8 +26,6 @@ const archivo = Archivo({
   display: "swap",
 });
 
-const siteUrl = getSiteUrl();
-
 export const viewport: Viewport = {
   themeColor: "#f3f1ec",
   width: "device-width",
@@ -37,6 +35,7 @@ export const viewport: Viewport = {
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getRequestLocale();
   const t = getDictionary(locale);
+  const siteUrl = await getRequestOrigin();
   const path = locale === "en" ? "/en" : "/";
 
   return {
@@ -49,11 +48,7 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: t.meta.keywords,
     alternates: {
       canonical: path,
-      languages: {
-        da: "/",
-        en: "/en",
-        "x-default": "/",
-      },
+      languages: hreflangLanguages("/"),
     },
     openGraph: {
       type: "website",
@@ -91,6 +86,7 @@ export default async function RootLayout({
 }>) {
   const locale = await getRequestLocale();
   const t = getDictionary(locale);
+  const siteUrl = await getRequestOrigin();
   const jsonLd = siteJsonLd(siteUrl, locale);
 
   return (

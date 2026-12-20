@@ -27,7 +27,7 @@ Kopiér `.env.example` til `.env.local` og udfyld nøglerne nedenfor, når du vi
 - `/?lang=en` — redirects to `/en`
 - `/admin` — Kun hvis `ADMIN_PASSWORD` er sat (ellers 404)
 
-Sprogvalg gemmes i `localStorage` (`lm_lang`) og en cookie, så et direkte engelsk link som `https://lukasmoller.dk/en` kan bruges i TikTok/Instagram/YouTube-bio. Dansk forbliver standardsprog på de eksisterende URL'er.
+`lukasmoller.dk` defaults to Danish. `lukasmoller.com` defaults to English by sending public pages to `/en`, unless the visitor explicitly switches to Danish. Sprogvalg gemmes i `localStorage` (`lm_lang`) og en cookie. Direkte engelske links: `https://lukasmoller.com` eller `https://lukasmoller.dk/en`.
 
 ## Tilpasning
 

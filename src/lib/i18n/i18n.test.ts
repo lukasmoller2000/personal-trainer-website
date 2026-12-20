@@ -4,9 +4,12 @@ import { da } from "./da";
 import { en } from "./en";
 import { getDictionary, localizeProduct } from "./dictionaries";
 import {
+  defaultLocaleForHost,
+  hreflangLanguages,
   isEnglishPath,
   localizeHref,
   localizePath,
+  originForHost,
   stripLocalePrefix,
 } from "./config";
 import { translateApiError } from "./api-errors";
@@ -52,6 +55,20 @@ describe("i18n", () => {
     assert.equal(localized.memberPrice, 350);
     assert.equal(localized.name, "Personal training");
     assert.equal(localizeProduct(session, "da").name, "Personlig træning");
+  });
+
+  it("defaults lukasmoller.com to English and lukasmoller.dk to Danish", () => {
+    assert.equal(defaultLocaleForHost("lukasmoller.com"), "en");
+    assert.equal(defaultLocaleForHost("www.lukasmoller.com"), "en");
+    assert.equal(defaultLocaleForHost("lukasmoller.dk"), "da");
+    assert.equal(defaultLocaleForHost("www.lukasmoller.dk"), "da");
+    assert.equal(defaultLocaleForHost("localhost"), "da");
+    assert.equal(originForHost("www.lukasmoller.com"), "https://lukasmoller.com");
+    assert.deepEqual(hreflangLanguages("/booking"), {
+      da: "https://www.lukasmoller.dk/booking",
+      en: "https://lukasmoller.com/en/booking",
+      "x-default": "https://lukasmoller.com/en/booking",
+    });
   });
 
   it("translates public API errors for English visitors", () => {

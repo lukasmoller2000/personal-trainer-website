@@ -1,14 +1,20 @@
 import { cookies, headers } from "next/headers";
 import {
-  DEFAULT_LOCALE,
   LOCALE_COOKIE,
   LOCALE_HEADER,
+  defaultLocaleForHost,
   isLocale,
+  originForHost,
   parseLocale,
   type Locale,
 } from "@/lib/i18n/config";
+import { getSiteUrl } from "@/lib/utils";
 
-/** Server locale: middleware header first, then cookie, then Danish. */
+export function requestHost(headerStore: { get(name: string): string | null }) {
+  return headerStore.get("x-forwarded-host") || headerStore.get("host");
+}
+
+/** Server locale: middleware header first, then cookie, then host default. */
 export async function getRequestLocale(): Promise<Locale> {
   const headerStore = await headers();
   const fromHeader = headerStore.get(LOCALE_HEADER);
@@ -18,7 +24,12 @@ export async function getRequestLocale(): Promise<Locale> {
   const fromCookie = jar.get(LOCALE_COOKIE)?.value;
   if (isLocale(fromCookie)) return fromCookie;
 
-  return DEFAULT_LOCALE;
+  return defaultLocaleForHost(requestHost(headerStore));
+}
+
+export async function getRequestOrigin(): Promise<string> {
+  const headerStore = await headers();
+  return originForHost(requestHost(headerStore)) ?? getSiteUrl();
 }
 
 export function localeFromRequest(request: Request): Locale {
@@ -37,7 +48,14 @@ export function localeFromRequest(request: Request): Locale {
     // Ignore invalid referer values.
   }
 
-  return DEFAULT_LOCALE;
+  return defaultLocaleForHost(request.headers.get("x-forwarded-host") || request.headers.get("host"));
+}
+
+export function siteUrlFromRequest(request: Request) {
+  return (
+    originForHost(request.headers.get("x-forwarded-host") || request.headers.get("host")) ??
+    getSiteUrl()
+  );
 }
 
 export function persistLocaleCookie(locale: Locale) {

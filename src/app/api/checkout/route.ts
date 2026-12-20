@@ -27,7 +27,7 @@ import {
 } from "@/lib/vfg-membership";
 import { getSlotsForDate, isBookableDate } from "@/lib/availability";
 import { getClientKey, rateLimit } from "@/lib/rate-limit";
-import { getSiteUrl } from "@/lib/utils";
+import { siteUrlFromRequest } from "@/lib/i18n/locale";
 import { localizePath, parseLocale } from "@/lib/i18n/config";
 import { localeFromRequest } from "@/lib/i18n/locale";
 import {
@@ -257,7 +257,7 @@ export async function POST(request: NextRequest) {
         membership,
       });
 
-      const siteUrl = getSiteUrl();
+      const siteUrl = siteUrlFromRequest(request);
       const session = await openOrCreateCheckoutSession({
         stripe,
         orderId: order.id,
@@ -380,7 +380,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const siteUrl = getSiteUrl();
+    const siteUrl = siteUrlFromRequest(request);
     const session = await openOrCreateCheckoutSession({
       stripe,
       orderId: order.id,

@@ -8,7 +8,7 @@ import {
 import { getClientKey, rateLimit } from "@/lib/rate-limit";
 import { getStripe } from "@/lib/stripe";
 import { STRIPE_CHECKOUT_MODE } from "@/lib/stripe-config";
-import { getSiteUrl } from "@/lib/utils";
+import { siteUrlFromRequest } from "@/lib/i18n/locale";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const siteUrl = getSiteUrl();
+    const siteUrl = siteUrlFromRequest(request);
     const session = await stripe.checkout.sessions.create({
       mode: STRIPE_CHECKOUT_MODE,
       locale: "en",

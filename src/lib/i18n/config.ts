@@ -7,6 +7,12 @@ export const LOCALE_STORAGE_KEY = "lm_lang";
 export const LOCALE_HEADER = "x-locale";
 export const LOCALE_QUERY = "lang";
 
+export const DK_SITE_ORIGIN = "https://www.lukasmoller.dk";
+export const COM_SITE_ORIGIN = "https://lukasmoller.com";
+
+const ENGLISH_DEFAULT_HOSTS = new Set(["lukasmoller.com", "www.lukasmoller.com"]);
+const DANISH_DEFAULT_HOSTS = new Set(["lukasmoller.dk", "www.lukasmoller.dk"]);
+
 export function isLocale(value: string | null | undefined): value is Locale {
   return value === "da" || value === "en";
 }
@@ -70,4 +76,42 @@ export function ogLocale(locale: Locale): string {
 
 export function dateLocale(locale: Locale): string {
   return locale === "en" ? "en-GB" : "da-DK";
+}
+
+export function normalizeHost(host: string | null | undefined): string {
+  return (host ?? "").split(",")[0]?.trim().split(":")[0]?.toLowerCase() ?? "";
+}
+
+export function isEnglishDefaultHost(host: string | null | undefined): boolean {
+  return ENGLISH_DEFAULT_HOSTS.has(normalizeHost(host));
+}
+
+export function isDanishDefaultHost(host: string | null | undefined): boolean {
+  return DANISH_DEFAULT_HOSTS.has(normalizeHost(host));
+}
+
+export function isKnownPublicHost(host: string | null | undefined): boolean {
+  return isEnglishDefaultHost(host) || isDanishDefaultHost(host);
+}
+
+/** `.com` defaults to English. `.dk`, localhost, and previews stay Danish. */
+export function defaultLocaleForHost(host: string | null | undefined): Locale {
+  return isEnglishDefaultHost(host) ? "en" : DEFAULT_LOCALE;
+}
+
+export function originForHost(host: string | null | undefined): string | null {
+  const normalized = normalizeHost(host);
+  if (!isKnownPublicHost(normalized)) return null;
+  if (normalized === "www.lukasmoller.com") return COM_SITE_ORIGIN;
+  return `https://${normalized}`;
+}
+
+export function hreflangLanguages(path: string) {
+  const danishPath = path === "/" ? "/" : path;
+  const englishPath = localizePath(path, "en");
+  return {
+    da: `${DK_SITE_ORIGIN}${danishPath === "/" ? "" : danishPath}`,
+    en: `${COM_SITE_ORIGIN}${englishPath}`,
+    "x-default": `${COM_SITE_ORIGIN}${englishPath}`,
+  };
 }

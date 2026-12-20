@@ -1,24 +1,19 @@
 import type { Metadata } from "next";
 import { getCompanyConfig } from "@/lib/commerce";
 import { siteConfig } from "@/lib/utils";
-import { localizePath, type Locale } from "@/lib/i18n/config";
+import { hreflangLanguages, localizePath, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export function pageSeo(path: string, meta: Metadata = {}, locale: Locale = "da"): Metadata {
   const title = typeof meta.title === "string" ? meta.title : undefined;
   const description = typeof meta.description === "string" ? meta.description : undefined;
   const localized = localizePath(path, locale);
-  const danishPath = path === "/" ? "/" : path;
 
   return {
     ...meta,
     alternates: {
       canonical: localized,
-      languages: {
-        da: danishPath,
-        en: localizePath(path, "en"),
-        "x-default": danishPath,
-      },
+      languages: hreflangLanguages(path),
       ...meta.alternates,
     },
     openGraph: {
