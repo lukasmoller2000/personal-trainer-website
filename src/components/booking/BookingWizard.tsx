@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -15,18 +14,12 @@ import {
   isBookableDate,
   monthTitle,
   toIsoDate,
-  weekdayLabels,
 } from "@/lib/availability";
-import {
-  cancellationConfig,
-  sessionDuration,
-} from "@/lib/commerce";
 import { EARLY_PERFORMANCE_CONSENT } from "@/lib/early-performance";
 import { evaluateHealthConsent, HEALTH_CONSENT } from "@/lib/health-consent";
 import { hasVfgMemberPrice } from "@/lib/checkout-price";
 import {
   getProduct,
-  products,
   requiresTimeslot,
   startsCheckoutFromPublicForm,
   type Product,
@@ -34,7 +27,12 @@ import {
 import { track } from "@/lib/track";
 import { cn, formatDate, formatPrice, priceLabel } from "@/lib/utils";
 import { isValidEmail, readErrorMessage } from "@/lib/validation";
-import { vfgPricePreviewMessage, type VfgPricePreview } from "@/lib/vfg-membership";
+import { type VfgPricePreview } from "@/lib/vfg-membership";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { LocaleLink } from "@/components/i18n/LocaleLink";
+import { interpolate, localizeProduct } from "@/lib/i18n/dictionaries";
+import { localeHeaders, localizeClientError } from "@/lib/i18n/client-fetch";
+import { products as catalogProducts } from "@/lib/products";
 
 type FormState = {
   name: string;
@@ -58,13 +56,6 @@ const emptyForm: FormState = {
   birthYear: "",
 };
 
-const stepCopy: Record<StepId, string> = {
-  product: "Ydelse",
-  date: "Dato",
-  time: "Tid",
-  details: "Oplysninger",
-};
-
 function stepsForProduct(product?: Product, clipMode = false): StepId[] {
   if (clipMode) return ["date", "time", "details"];
   if (product && !requiresTimeslot(product)) {
@@ -80,11 +71,15 @@ type ClipInfo = {
   name: string;
 };
 
-function bookingPriceLabel(product: Product, preview: VfgPricePreview | null) {
+function bookingPriceLabel(
+  product: Product,
+  preview: VfgPricePreview | null,
+  locale: "da" | "en"
+) {
   if (preview === "member" && product.memberPrice != null) {
-    return formatPrice(product.memberPrice) ?? priceLabel(product);
+    return formatPrice(product.memberPrice, locale) ?? priceLabel(product, locale);
   }
-  return priceLabel(product);
+  return priceLabel(product, locale);
 }
 
 export function BookingWizard({
@@ -98,7 +93,12 @@ export function BookingWizard({
   paymentsEnabled?: boolean;
   collectBirthYear?: boolean;
 }) {
-  const initialProduct = initialProductId ? getProduct(initialProductId) : undefined;
+  const { locale, t } = useI18n();
+  const rawInitial = initialProductId ? getProduct(initialProductId) : undefined;
+  const initialProduct = rawInitial ? localizeProduct(rawInitial, locale) : undefined;
+  const localizedProducts = catalogProducts.map((item) => localizeProduct(item, locale));
+  const stepCopy: Record<StepId, string> = t.booking.steps;
+  const healthHint = locale === "en" ? t.health.fieldHint : HEALTH_CONSENT.fieldHint;
   const [product, setProduct] = useState<Product | undefined>(initialProduct);
   const [clipMode] = useState(Boolean(clipToken));
   const [clipInfo, setClipInfo] = useState<ClipInfo | null>(null);
@@ -151,14 +151,14 @@ export function BookingWizard({
       .then((response) => response.json())
       .then((data: ClipInfo & { error?: string }) => {
         if (data.error) {
-          setError(data.error);
+          setError(localizeClientError(data.error, locale));
           return;
         }
         setClipInfo(data);
-        setForm((prev) => ({ ...prev, name: data.name, goal: "Klippekort" }));
+        setForm((prev) => ({ ...prev, name: data.name, goal: t.booking.clipGoal }));
       })
-      .catch(() => setError("Klippekortet kunne ikke hentes"));
-  }, [clipToken]);
+      .catch(() => setError(t.booking.clipLoadFailed));
+  }, [clipToken, locale, t.booking.clipGoal, t.booking.clipLoadFailed]);
 
   useEffect(() => {
     if (clipMode || !product || !hasVfgMemberPrice(product.id)) {
@@ -174,7 +174,7 @@ export function BookingWizard({
     const handle = window.setTimeout(() => {
       void fetch("/api/vfg-membership/lookup", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: localeHeaders(locale, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           email,
           phone: form.phone,
@@ -194,7 +194,7 @@ export function BookingWizard({
     }, 400);
 
     return () => window.clearTimeout(handle);
-  }, [clipMode, form.email, form.phone, form.website, product]);
+  }, [clipMode, form.email, form.phone, form.website, locale, product]);
 
   useEffect(() => {
     if (!selectedDate) return;
@@ -210,12 +210,13 @@ export function BookingWizard({
     if (needsTimeslot && (!selectedDate || !selectedTime)) return;
     if (!clipMode && !product) return;
     if (payNow && !earlyPerformanceRequested) {
-      setError("Bekræft, at du ønsker at ydelsen kan begynde, før fortrydelsesfristen er udløbet.");
+      setError(t.booking.earlyPerformanceRequired);
       return;
     }
     const healthGate = evaluateHealthConsent({
       texts: clipMode ? [form.notes] : [form.goal, form.notes],
       consent: healthConsent,
+      locale,
     });
     if (!healthGate.ok) {
       setError(healthGate.error);
@@ -229,7 +230,7 @@ export function BookingWizard({
       if (clipMode && clipToken) {
         const response = await fetch("/api/clip-cards/book", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: localeHeaders(locale, { "Content-Type": "application/json" }),
           body: JSON.stringify({
             token: clipToken,
             website: form.website,
@@ -242,7 +243,9 @@ export function BookingWizard({
         });
         if (!response.ok) {
           submitLock.current = false;
-          throw new Error(await readErrorMessage(response, "Booking kunne ikke oprettes"));
+          throw new Error(
+            localizeClientError(await readErrorMessage(response, t.booking.createFailed), locale)
+          );
         }
         const data = (await response.json()) as { remaining?: number };
         setDoneRemaining(data.remaining ?? null);
@@ -254,9 +257,10 @@ export function BookingWizard({
       const endpoint = payNow ? "/api/checkout" : "/api/bookings";
       const response = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+          headers: localeHeaders(locale, { "Content-Type": "application/json" }),
+          body: JSON.stringify({
           productId: product?.id,
+          locale,
           earlyPerformanceRequested: payNow ? earlyPerformanceRequested : undefined,
           healthConsent,
           ...form,
@@ -268,7 +272,9 @@ export function BookingWizard({
       });
       if (!response.ok) {
         submitLock.current = false;
-        throw new Error(await readErrorMessage(response, "Booking kunne ikke oprettes"));
+        throw new Error(
+          localizeClientError(await readErrorMessage(response, t.booking.createFailed), locale)
+        );
       }
       const data = (await response.json()) as { url?: string };
       if (payNow && data.url) {
@@ -279,7 +285,9 @@ export function BookingWizard({
       setDone(true);
     } catch (err) {
       submitLock.current = false;
-      setError(err instanceof Error ? err.message : "Noget gik galt");
+      setError(
+        err instanceof Error ? localizeClientError(err.message, locale) : t.common.somethingWrong
+      );
     } finally {
       setSubmitting(false);
     }
@@ -291,15 +299,19 @@ export function BookingWizard({
     try {
       const response = await fetch("/api/clip-cards/lookup", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: localeHeaders(locale, { "Content-Type": "application/json" }),
         body: JSON.stringify({ email: clipLookupEmail, website: form.website }),
       });
       if (!response.ok) {
-        throw new Error(await readErrorMessage(response, "Kunne ikke sende link"));
+        throw new Error(
+          localizeClientError(await readErrorMessage(response, t.booking.lookupFailed), locale)
+        );
       }
       setClipLookupDone(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Noget gik galt");
+      setError(
+        err instanceof Error ? localizeClientError(err.message, locale) : t.common.somethingWrong
+      );
     }
   };
 
@@ -309,42 +321,45 @@ export function BookingWizard({
         <CheckCircle className="mx-auto mb-5 h-12 w-12 text-sage" />
         <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">
           {clipMode
-            ? "Din træning er booket"
+            ? t.booking.doneClip
             : isOpenInquiry
-              ? "Din forespørgsel er sendt"
-              : "Din booking er sendt"}
+              ? t.booking.doneInquiry
+              : t.booking.doneBooking}
         </h2>
         <dl className="mt-8 space-y-3 text-left text-sm">
           <SummaryRow
-            label="Ydelse"
-            value={clipMode ? "Personlig træning (klippekort)" : product?.name ?? ""}
+            label={t.booking.service}
+            value={clipMode ? t.booking.clipService : product?.name ?? ""}
           />
           {!clipMode && product ? (
-            <SummaryRow label="Pris" value={bookingPriceLabel(product, vfgPreview)} />
+            <SummaryRow label={t.booking.price} value={bookingPriceLabel(product, vfgPreview, locale)} />
           ) : null}
           {clipMode && doneRemaining != null ? (
-            <SummaryRow label="Saldo" value={`${doneRemaining} træninger tilbage`} />
+            <SummaryRow
+              label={t.booking.balance}
+              value={interpolate(t.booking.remaining, { count: doneRemaining })}
+            />
           ) : null}
           {isInquiry && !clipMode ? (
-            <SummaryRow label="Opstart" value="Aftales" />
+            <SummaryRow label={t.booking.start} value={t.booking.toBeAgreed} />
           ) : selectedDate && selectedTime ? (
             <>
-              <SummaryRow label="Dato" value={formatDate(toIsoDate(selectedDate))} />
-              <SummaryRow label="Tidspunkt" value={selectedTime} />
+              <SummaryRow label={t.booking.date} value={formatDate(toIsoDate(selectedDate), locale)} />
+              <SummaryRow label={t.booking.time} value={selectedTime} />
             </>
           ) : null}
         </dl>
         <p className="mt-6 text-ink/60">
           {clipMode
-            ? "Tiden er reserveret. Du får en bekræftelse på mail, hvis mail er sat op."
+            ? t.booking.clipBookedBody
             : isInquiry
-              ? "Jeg vender tilbage på mail eller telefon, så vi kan aftale opstart af dit online forløb."
+              ? t.booking.inquiryDoneBody
               : isPackInquiry
-                ? "Jeg vender tilbage med bekræftelse og betalingsinfo. Tider bookes, når klippekortet er aktivt."
-                : "Dette er en forespørgsel. Tiden er ikke reserveret eller bekræftet endnu. Jeg vender tilbage på mail eller telefon og sender betalingsinfo."}
+                ? t.booking.packInquiryDoneBody
+                : t.booking.sessionInquiryDoneBody}
         </p>
         <Button href="/" className="mt-8">
-          Til forsiden
+          {t.booking.backHome}
         </Button>
       </div>
     );
@@ -357,14 +372,18 @@ export function BookingWizard({
     <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-[1fr_280px]">
       <div>
         <p className="mb-3 text-sm text-ink/55">
-          Trin {step + 1} af {steps.length}: {stepCopy[currentStep]}
+          {interpolate(t.booking.stepOf, {
+            current: step + 1,
+            total: steps.length,
+            label: stepCopy[currentStep],
+          })}
         </p>
         <ol
           className={cn(
             "mb-8 grid gap-2",
             steps.length === 2 ? "grid-cols-2" : steps.length === 3 ? "grid-cols-3" : "grid-cols-4"
           )}
-          aria-label="Bookingtrin"
+          aria-label={t.booking.stepsAria}
         >
           {steps.map((id, index) => (
             <li
@@ -386,7 +405,7 @@ export function BookingWizard({
 
         {clipMode && clipInfo && (
           <p className="mb-6 rounded-xl bg-sand px-4 py-3 text-sm text-ink/70">
-            {clipInfo.remaining} træninger tilbage
+            {interpolate(t.booking.remaining, { count: clipInfo.remaining })}
           </p>
         )}
 
@@ -400,8 +419,8 @@ export function BookingWizard({
           >
             {currentStep === "product" && (
               <div className="grid gap-3">
-                {products.map((item) => {
-                  const label = priceLabel(item);
+                {localizedProducts.map((item) => {
+                  const label = priceLabel(item, locale);
                   const showTagline = label !== item.tagline;
                   return (
                     <button
@@ -455,7 +474,7 @@ export function BookingWizard({
             {currentStep === "date" && (
               <div className="rounded-2xl border border-sand bg-white p-5 md:p-8">
                 <h3 className="font-display text-2xl font-semibold tracking-tight text-ink">
-                  Vælg dato
+                  {t.booking.chooseDate}
                 </h3>
                 <div className="mt-6 flex items-center justify-between">
                   <button
@@ -468,11 +487,11 @@ export function BookingWizard({
                           : { year: prev.year, month: prev.month - 1 }
                       )
                     }
-                    aria-label="Forrige måned"
+                    aria-label={t.booking.prevMonth}
                   >
                     ←
                   </button>
-                  <p className="font-medium capitalize">{monthTitle(cursor.year, cursor.month)}</p>
+                  <p className="font-medium capitalize">{monthTitle(cursor.year, cursor.month, locale)}</p>
                   <button
                     type="button"
                     className="min-h-11 min-w-11 rounded-xl px-3 hover:bg-sand"
@@ -483,13 +502,13 @@ export function BookingWizard({
                           : { year: prev.year, month: prev.month + 1 }
                       )
                     }
-                    aria-label="Næste måned"
+                    aria-label={t.booking.nextMonth}
                   >
                     →
                   </button>
                 </div>
                 <div className="mt-4 grid grid-cols-7 gap-1 text-center text-xs font-medium text-ink/40">
-                  {weekdayLabels.map((label) => (
+                  {t.booking.weekdays.map((label) => (
                     <div key={label} className="py-2">
                       {label}
                     </div>
@@ -504,7 +523,7 @@ export function BookingWizard({
                         key={iso}
                         type="button"
                         disabled={!bookable}
-                        aria-label={`${day.getDate()}. ${monthTitle(cursor.year, cursor.month)}${bookable ? "" : ", ikke ledig"}`}
+                        aria-label={`${day.getDate()}. ${monthTitle(cursor.year, cursor.month, locale)}${bookable ? "" : `, ${t.booking.notAvailable}`}`}
                         aria-pressed={Boolean(selected)}
                         onClick={() => {
                           setSelectedDate(day);
@@ -525,11 +544,11 @@ export function BookingWizard({
                 <div className="mt-8 flex flex-wrap gap-3">
                   {!clipMode && (
                     <Button variant="ghost" onClick={() => setStep(0)}>
-                      <ArrowLeft className="h-4 w-4" /> Tilbage
+                      <ArrowLeft className="h-4 w-4" /> {t.booking.back}
                     </Button>
                   )}
                   <Button disabled={!selectedDate} onClick={() => setStep(clipMode ? 1 : 2)}>
-                    Fortsæt <ArrowRight className="h-4 w-4" />
+                    {t.booking.continue} <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
@@ -538,9 +557,9 @@ export function BookingWizard({
             {currentStep === "time" && selectedDate && (
               <div className="rounded-2xl border border-sand bg-white p-5 md:p-8">
                 <h3 className="font-display text-2xl font-semibold tracking-tight text-ink">
-                  Vælg tidspunkt
+                  {t.booking.chooseTime}
                 </h3>
-                <p className="mt-1 text-ink/55">{formatDate(toIsoDate(selectedDate))}</p>
+                <p className="mt-1 text-ink/55">{formatDate(toIsoDate(selectedDate), locale)}</p>
                 <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {slots.map((slot) => {
                     const taken = takenTimes.includes(slot);
@@ -550,7 +569,7 @@ export function BookingWizard({
                         type="button"
                         disabled={taken}
                         aria-pressed={selectedTime === slot}
-                        aria-label={taken ? `${slot}, optaget` : slot}
+                        aria-label={taken ? `${slot}, ${t.booking.taken}` : slot}
                         onClick={() => setSelectedTime(slot)}
                         className={cn(
                           "min-h-12 rounded-xl border text-sm font-medium",
@@ -566,15 +585,15 @@ export function BookingWizard({
                 </div>
                 {slots.length > 0 && slots.every((slot) => takenTimes.includes(slot)) && (
                   <p className="mt-4 text-sm text-ink/55">
-                    Alle tider er optaget denne dag. Vælg en anden dato.
+                    {t.booking.allTaken}
                   </p>
                 )}
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Button variant="ghost" onClick={() => setStep(clipMode ? 0 : 1)}>
-                    <ArrowLeft className="h-4 w-4" /> Tilbage
+                    <ArrowLeft className="h-4 w-4" /> {t.booking.back}
                   </Button>
                   <Button disabled={!selectedTime} onClick={() => setStep(clipMode ? 2 : 3)}>
-                    Fortsæt <ArrowRight className="h-4 w-4" />
+                    {t.booking.continue} <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
@@ -583,33 +602,27 @@ export function BookingWizard({
             {currentStep === "details" && canShowDetails && (product || clipMode) && (
               <div className="rounded-2xl border border-sand bg-white p-5 md:p-8">
                 <h3 className="font-display text-2xl font-semibold tracking-tight text-ink">
-                  {clipMode ? "Bekræft booking" : "Dine oplysninger"}
+                  {clipMode ? t.booking.confirmBooking : t.booking.yourDetails}
                 </h3>
                 {isInquiry && (
                   <p className="mt-2 text-sm leading-relaxed text-ink/55">
-                    Dette er en forespørgsel — ikke en bekræftet tid. Online Coaching er et løbende
-                    program uden fast træningstid. Du booker ikke en tid i gymmet — jeg kontakter
-                    dig om opstart.
+                    {t.booking.inquiryOnline}
                   </p>
                 )}
                 {isPackInquiry && (
                   <p className="mt-2 text-sm leading-relaxed text-ink/55">
-                    Dette er en forespørgsel — ikke en bekræftet tid. Du vælger ikke tid nu. Jeg
-                    vender tilbage med bekræftelse og betalingsinfo. Tider bookes, når klippekortet
-                    er aktivt.
+                    {t.booking.inquiryPack}
                   </p>
                 )}
                 {isSessionInquiry && (
                   <p className="mt-2 text-sm leading-relaxed text-ink/55">
-                    Dette er en forespørgsel. Den valgte tid er et ønske — den er ikke reserveret
-                    eller bekræftet, før jeg har svaret. Afbudsreglen på{" "}
-                    {cancellationConfig.freeCancelHours} timer gælder for bekræftede tider.
+                    {t.booking.inquirySession}
                   </p>
                 )}
                 {clipMode && (
                   <p className="mt-2 text-sm leading-relaxed text-ink/55">
-                    Vi trækker ét klip, når du bekræfter.{" "}
-                    {clipInfo ? `${clipInfo.remaining} træninger tilbage nu.` : null}
+                    {t.booking.clipConfirm}{" "}
+                    {clipInfo ? interpolate(t.booking.clipRemainingNow, { count: clipInfo.remaining }) : null}
                   </p>
                 )}
                 <form
@@ -629,13 +642,13 @@ export function BookingWizard({
                       <div className="grid gap-4 md:grid-cols-2">
                         <Field
                           id="name"
-                          label="Navn"
+                          label={t.common.name}
                           value={form.name}
                           onChange={(value) => setForm((prev) => ({ ...prev, name: value }))}
                         />
                         <Field
                           id="phone"
-                          label="Telefon"
+                          label={t.common.phone}
                           type="tel"
                           value={form.phone}
                           onChange={(value) => setForm((prev) => ({ ...prev, phone: value }))}
@@ -643,39 +656,43 @@ export function BookingWizard({
                       </div>
                       <Field
                         id="email"
-                        label="Email"
+                        label={t.common.email}
                         type="email"
                         value={form.email}
                         onChange={(value) => setForm((prev) => ({ ...prev, email: value }))}
                       />
                       {vfgPreview ? (
                         <p className="text-sm text-ink/55" data-testid="vfg-price-preview">
-                          {vfgPricePreviewMessage(vfgPreview)}
+                          {vfgPreview === "member"
+                            ? t.booking.vfgMember
+                            : vfgPreview === "standard"
+                              ? t.booking.vfgStandard
+                              : t.booking.vfgUnverified}
                         </p>
                       ) : null}
                       <Field
                         id="goal"
-                        label="Dit mål"
+                        label={t.booking.goal}
                         value={form.goal}
                         onChange={(value) => setForm((prev) => ({ ...prev, goal: value }))}
-                        placeholder="Styrke, vægttab, struktur..."
+                        placeholder={t.booking.goalPlaceholder}
                         maxLength={200}
-                        hint={HEALTH_CONSENT.fieldHint}
+                        hint={healthHint}
                       />
                       {collectBirthYear && payNow && (
                         <Field
                           id="birthYear"
-                          label="Fødselsår"
+                          label={t.booking.birthYear}
                           value={form.birthYear}
                           onChange={(value) => setForm((prev) => ({ ...prev, birthYear: value }))}
-                          placeholder="ÅÅÅÅ"
+                          placeholder={t.booking.birthYearPlaceholder}
                         />
                       )}
                     </>
                   )}
                   <div>
                     <label htmlFor="booking-notes" className="mb-2 block text-sm font-medium text-ink">
-                      Evt. bemærkninger
+                      {t.booking.notes}
                     </label>
                     <textarea
                       id="booking-notes"
@@ -686,11 +703,11 @@ export function BookingWizard({
                         setForm((prev) => ({ ...prev, notes: event.target.value }))
                       }
                       className="w-full resize-none rounded-xl border border-sand px-4 py-3 outline-none ring-sage/40 focus:ring-2"
-                      placeholder="Er der noget praktisk, jeg bør vide inden træningen?"
+                      placeholder={t.booking.notesPlaceholder}
                       aria-describedby="booking-notes-hint"
                     />
                     <p id="booking-notes-hint" className="mt-1.5 text-sm text-ink/55" data-testid="health-field-hint">
-                      {HEALTH_CONSENT.fieldHint}
+                      {healthHint}
                     </p>
                   </div>
                   <HealthConsentCheckbox checked={healthConsent} onChange={setHealthConsent} />
@@ -709,32 +726,31 @@ export function BookingWizard({
                     <PolicyNote />
                   ) : (
                     <p className="text-sm text-ink/50">
-                      Når du sender, er det en forespørgsel. Jeg vender tilbage med bekræftelse.
-                      Tiden er ikke reserveret, før jeg har svaret.
+                      {t.booking.inquiryLegal}
                     </p>
                   )}
                   <LegalLinks />
                   <div className="flex flex-wrap gap-3">
                     <Button variant="ghost" type="button" onClick={() => setStep(step - 1)}>
-                      <ArrowLeft className="h-4 w-4" /> Tilbage
+                      <ArrowLeft className="h-4 w-4" /> {t.booking.back}
                     </Button>
                     <Button type="submit" disabled={submitting}>
                       <Check className="h-4 w-4" />
                       {submitting
                         ? payNow
-                          ? "Går til betaling..."
+                          ? t.booking.goingToPayment
                           : clipMode
-                            ? "Booker..."
+                            ? t.booking.bookingNow
                             : isOpenInquiry
-                              ? "Sender..."
-                              : "Booker..."
+                              ? t.booking.sending
+                              : t.booking.bookingNow
                         : payNow
-                          ? "Gå til betaling"
+                          ? t.booking.goToPayment
                           : clipMode
-                            ? "Bekræft med klip"
+                            ? t.booking.confirmClip
                             : isOpenInquiry
-                              ? "Send forespørgsel"
-                              : "Bekræft booking"}
+                              ? t.booking.sendInquiry
+                              : t.booking.confirm}
                     </Button>
                   </div>
                 </form>
@@ -747,38 +763,44 @@ export function BookingWizard({
       <aside className="h-fit rounded-2xl border border-sand bg-white p-5 lg:sticky lg:top-24">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink/40">
           {clipMode || isPackInquiry
-            ? "Klippekort"
+            ? t.booking.asideClip
             : isInquiry
-              ? "Din opstart"
+              ? t.booking.asideStart
               : isSessionInquiry
-                ? "Din forespørgsel"
-                : "Din booking"}
+                ? t.booking.asideInquiry
+                : t.booking.asideBooking}
         </p>
         <dl className="mt-4 space-y-3 text-sm">
           <SummaryRow
-            label="Ydelse"
-            value={clipMode ? "Personlig træning" : product?.name ?? "Ikke valgt"}
+            label={t.booking.service}
+            value={clipMode ? t.booking.clipServiceShort : product?.name ?? t.booking.notSelected}
           />
           {!clipMode && (
-            <SummaryRow label="Pris" value={product ? bookingPriceLabel(product, vfgPreview) : "—"} />
+            <SummaryRow
+              label={t.booking.price}
+              value={product ? bookingPriceLabel(product, vfgPreview, locale) : "—"}
+            />
           )}
           {clipInfo && (
-            <SummaryRow label="Saldo" value={`${clipInfo.remaining} træninger tilbage`} />
+            <SummaryRow
+              label={t.booking.balance}
+              value={interpolate(t.booking.remaining, { count: clipInfo.remaining })}
+            />
           )}
           {isInquiry && !clipMode ? (
-            <SummaryRow label="Opstart" value="Aftales" />
+            <SummaryRow label={t.booking.start} value={t.booking.toBeAgreed} />
           ) : needsTimeslot ? (
             <>
               <SummaryRow
-                label="Dato"
-                value={selectedDate ? formatDate(toIsoDate(selectedDate)) : "Ikke valgt"}
+                label={t.booking.date}
+                value={selectedDate ? formatDate(toIsoDate(selectedDate), locale) : t.booking.notSelected}
               />
-              <SummaryRow label="Tidspunkt" value={selectedTime ?? "Ikke valgt"} />
+              <SummaryRow label={t.booking.time} value={selectedTime ?? t.booking.notSelected} />
             </>
           ) : (
             <SummaryRow
-              label="Tider"
-              value={payNow ? "Bookes efter køb" : "Bookes når kortet er aktivt"}
+              label={t.booking.times}
+              value={payNow ? t.booking.timesAfterPurchase : t.booking.timesWhenActive}
             />
           )}
         </dl>
@@ -788,16 +810,17 @@ export function BookingWizard({
 }
 
 function LegalLinks() {
+  const { t } = useI18n();
   return (
     <p className="text-sm text-ink/50">
-      Læs{" "}
-      <Link href="/privatliv" className="underline underline-offset-2 hover:text-ink">
-        privatlivspolitik
-      </Link>{" "}
-      og{" "}
-      <Link href="/vilkaar" className="underline underline-offset-2 hover:text-ink">
-        handelsbetingelser
-      </Link>
+      {t.booking.read}{" "}
+      <LocaleLink href="/privatliv" className="underline underline-offset-2 hover:text-ink">
+        {t.booking.privacy}
+      </LocaleLink>{" "}
+      {t.booking.and}{" "}
+      <LocaleLink href="/vilkaar" className="underline underline-offset-2 hover:text-ink">
+        {t.booking.terms}
+      </LocaleLink>
       .
     </p>
   );
@@ -810,6 +833,8 @@ function EarlyPerformanceConsent({
   checked: boolean;
   onChange: (value: boolean) => void;
 }) {
+  const { locale, t } = useI18n();
+  const copy = locale === "en" ? t.earlyPerformance : EARLY_PERFORMANCE_CONSENT;
   return (
     <div className="rounded-xl border border-sand bg-sand/40 p-4">
       <label className="flex items-start gap-3 text-sm text-ink/80">
@@ -821,8 +846,8 @@ function EarlyPerformanceConsent({
           data-testid="early-performance-consent"
         />
         <span>
-          <span className="font-medium text-ink">{EARLY_PERFORMANCE_CONSENT.checkboxLabel}</span>
-          <span className="mt-1 block text-ink/55">{EARLY_PERFORMANCE_CONSENT.help}</span>
+          <span className="font-medium text-ink">{copy.checkboxLabel}</span>
+          <span className="mt-1 block text-ink/55">{copy.help}</span>
         </span>
       </label>
     </div>
@@ -830,17 +855,12 @@ function EarlyPerformanceConsent({
 }
 
 function PolicyNote() {
+  const { t } = useI18n();
   return (
     <div className="space-y-2 text-sm text-ink/55">
-      <p>{sessionDuration.copy}</p>
-      <p>{sessionDuration.notAPromise}</p>
-      <p>
-        Afbudsreglen på {cancellationConfig.freeCancelHours} timer gælder for bekræftede
-        tider. Du kan aflyse eller flytte gratis indtil {cancellationConfig.freeCancelHours}{" "}
-        timer før træningen. Ved senere afbud eller udeblivelse fra en bekræftet session
-        betragtes tiden som udgangspunkt som brugt (ét klip / betalingen refunderes som
-        udgangspunkt ikke). Det berører ikke dine ufravigelige forbrugerrettigheder.
-      </p>
+      <p>{t.session.copy}</p>
+      <p>{t.session.notAPromise}</p>
+      <p>{t.booking.cancelRule}</p>
     </div>
   );
 }
@@ -862,6 +882,7 @@ function ClipLookup({
   honeypot: string;
   onHoneypot: (value: string) => void;
 }) {
+  const { t } = useI18n();
   const inputId = "clip-lookup-email";
   const errorId = "clip-lookup-error";
   const statusId = "clip-lookup-status";
@@ -881,14 +902,14 @@ function ClipLookup({
       }}
     >
       <Honeypot value={honeypot} onChange={onHoneypot} />
-      <p className="font-medium text-ink">Har du allerede et aktivt klippekort?</p>
+      <p className="font-medium text-ink">{t.booking.clipLookupTitle}</p>
       <p className="mt-1 text-sm text-ink/55">
-        Indtast den mailadresse, du købte klippekortet med, så sender vi dig et link til at booke din næste træning.
+        {t.booking.clipLookupBody}
       </p>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
           <label htmlFor={inputId} className="mb-2 block text-sm font-medium text-ink">
-            Email
+            {t.common.email}
           </label>
           <input
             id={inputId}
@@ -904,11 +925,11 @@ function ClipLookup({
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy || undefined}
             onChange={(event) => onEmail(event.target.value)}
-            placeholder="Din e-mail"
+            placeholder={t.booking.clipLookupPlaceholder}
             className="min-h-12 w-full rounded-xl border border-sand px-4 outline-none ring-sage/40 focus:ring-2"
           />
         </div>
-        <Button type="submit">Send bookinglink</Button>
+        <Button type="submit">{t.booking.clipLookupSend}</Button>
       </div>
       {error ? (
         <p id={errorId} className="mt-3 text-sm text-red-700" role="alert">
@@ -917,7 +938,7 @@ function ClipLookup({
       ) : null}
       {done && !error ? (
         <p id={statusId} className="mt-3 text-sm text-ink/60" role="status">
-          Hvis der er et aktivt klippekort på denne mail, sender vi et link.
+          {t.booking.clipLookupDone}
         </p>
       ) : null}
     </form>

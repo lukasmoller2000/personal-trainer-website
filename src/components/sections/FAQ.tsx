@@ -5,65 +5,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
-import { cancellationConfig, clipCardValidity, sessionDuration } from "@/lib/commerce";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { da } from "@/lib/i18n/da";
 
-export const faqs = [
-  {
-    question: "Hvordan foregår personlig træning?",
-    answer: sessionDuration.copy,
-  },
-  {
-    question: "Kan jeg booke bare én træning?",
-    answer:
-      "Ja. Du kan booke en enkelt personlig træning til 450 kr. (VFG-medlem: 350 kr.) uden at binde dig til et forløb. Du kan også købe 5 træninger til 1.900 kr. (VFG-medlem: 1.600 kr.).",
-  },
-  {
-    question: "Hvad er forskellen på PT og Online Coaching?",
-    answer:
-      "En personlig træning er én session i gymmet til 450 kr. (VFG-medlem: 350 kr.). Du kan også købe 5 træninger til 1.900 kr. (VFG-medlem: 1.600 kr.). Online Coaching er et løbende månedligt forløb med program, kostplan og ugentlige check-ins — 799 kr./md.",
-  },
-  {
-    question: "Hvordan fungerer Online Coaching?",
-    answer:
-      "Du får et personligt træningsprogram, kostplan og løbende justeringer. Vi tager ugentlige check-ins, og planen tilpasses dine resultater. Forløbet kører måned for måned og opsiges måneden ud.",
-  },
-  {
-    question: "Hvordan virker klippekort?",
-    answer:
-      `Du kan købe 5 træninger til 1.900 kr. Aktive medlemmer af Viborg Fitness Gym får medlemspris på 1.600 kr. Du vælger ikke tid ved henvendelsen. Når klippekortet er aktivt, booker du tider med dine klip og kan se, hvor mange træninger du har tilbage. Klippekortet gælder ${clipCardValidity.months} måneder fra køb.`,
-  },
-  {
-    question: "Skal jeg være i god form inden?",
-    answer:
-      "Nej. Planen tilpasses dit niveau. Du skal bare møde op — vi tager det derfra.",
-  },
-  {
-    question: "Hvor foregår træningen?",
-    answer:
-      "Personlig træning foregår i Viborg Fitness Gym (træningssted: Falkevej 16B, 8800 Viborg).",
-  },
-  {
-    question: "Hvad skal jeg have med?",
-    answer:
-      "Træningstøj, indendørssko og en vandflaske. Er der noget praktisk, jeg bør vide inden træningen, så skriv det i din henvendelse.",
-  },
-  {
-    question: "Kan jeg ændre min booking?",
-    answer:
-      `Afbudsreglen på ${cancellationConfig.freeCancelHours} timer gælder for bekræftede tider. Når en tid er bekræftet, kan du aflyse eller flytte senest ${cancellationConfig.freeCancelHours} timer før. Ved senere afbud eller udeblivelse betragtes sessionen som udgangspunkt som brugt — ét klip trækkes, eller betalingen for en enkelt session refunderes som udgangspunkt ikke. En forespørgsel er ikke en bekræftet tid. Online Coaching opsiges måneden ud — skriv eller ring.`,
-  },
-  {
-    question: "Hvordan starter jeg Online Coaching?",
-    answer:
-      "Du sender en forespørgsel via booking. Du vælger ikke tid i gymmet — opstart aftales, og jeg kontakter dig.",
-  },
-  {
-    question: "Hvordan betaler jeg?",
-    answer:
-      "Personlig træning og klippekort betales med kort via Stripe. Ved en enkelt PT betaler du, efter jeg har bekræftet tiden. Klippekort betales ved køb, før det gælder. Kortoplysninger gemmes hos Stripe — ikke på siden. Online Coaching er en forespørgsel; opstart aftales, når jeg vender tilbage.",
-  },
-];
+export const faqs = da.faqs;
 
 export function FAQ({
   limit,
@@ -72,17 +18,18 @@ export function FAQ({
   limit?: number;
   showHeading?: boolean;
 }) {
+  const { t } = useI18n();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const items = limit ? faqs.slice(0, limit) : faqs;
+  const items = limit ? t.faqs.slice(0, limit) : t.faqs;
 
   return (
     <AnimatedSection id="faq">
       <div className="container-custom max-w-3xl">
         {showHeading && (
           <SectionHeading
-            eyebrow="FAQ"
-            title="Spørgsmål og svar"
-            description="Det, folk typisk spørger om, før de booker."
+            eyebrow={t.faqPage.eyebrow}
+            title={t.faqPage.title}
+            description={t.faqPage.headingDescription}
           />
         )}
         <div className="divide-y divide-sand border-y border-sand">

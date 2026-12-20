@@ -1,15 +1,8 @@
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { getProduct } from "@/lib/products";
-import { siteConfig } from "@/lib/utils";
-
-function kroner(amount: number) {
-  return `${amount} kr.`;
-}
-
-const session = getProduct("session");
-const ptPrice = kroner(session?.price ?? 450);
-const ptMemberPrice = session?.memberPrice != null ? kroner(session.memberPrice) : null;
-const ptMemberLabel = session?.memberPriceLabel ?? "VFG-medlem";
+import { formatPrice, siteConfig } from "@/lib/utils";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
 function StatFigure({
   value,
@@ -46,19 +39,27 @@ function StatFigure({
   );
 }
 
-export function Stats() {
+export async function Stats() {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  const session = getProduct("session");
+  const ptPrice = formatPrice(session?.price ?? 450, locale) ?? "";
+  const ptMemberPrice =
+    session?.memberPrice != null ? formatPrice(session.memberPrice, locale) : null;
+  const onlinePrice = formatPrice(799, locale) ?? "";
+
   return (
     <AnimatedSection className="bg-ink pt-0">
       <div className="container-custom">
         <div className="grid items-start gap-8 rounded-[2rem] border border-white/10 bg-forest px-6 py-10 sm:grid-cols-2 lg:grid-cols-4 md:px-10">
-          <StatFigure value="1:1" label="Personlig træning" />
+          <StatFigure value="1:1" label={t.stats.pt} />
           <div className="grid min-w-0 gap-4">
-            <StatFigure value={ptPrice} label="Normalpris" compact />
+            <StatFigure value={ptPrice} label={t.stats.standardPrice} compact />
             {ptMemberPrice ? (
-              <StatFigure value={ptMemberPrice} label={ptMemberLabel} accent compact />
+              <StatFigure value={ptMemberPrice} label={t.stats.member} accent compact />
             ) : null}
           </div>
-          <StatFigure value="799 kr." label="Pr. md. online" />
+          <StatFigure value={onlinePrice} label={t.stats.onlineMonthly} />
           <StatFigure value={siteConfig.location} label={siteConfig.venue} />
         </div>
       </div>

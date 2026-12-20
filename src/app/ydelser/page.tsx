@@ -1,33 +1,47 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
-import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { Button } from "@/components/ui/Button";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { ProductPrice } from "@/components/sections/ProductPrice";
+import { LocaleLink } from "@/components/i18n/LocaleLink";
 import { products, trackEventForProduct } from "@/lib/products";
 import { cn } from "@/lib/utils";
 import { pageSeo } from "@/lib/seo";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary, localizeProduct } from "@/lib/i18n/dictionaries";
 
-export const metadata: Metadata = pageSeo("/ydelser", {
-  title: "Personlig træning og online coaching i Viborg",
-  description:
-    "PT i Viborg Fitness Gym til 450 kr. pr. session (VFG-medlem: 350 kr.), klippekort til 5 træninger for 1.900 kr. (VFG-medlem: 1.600 kr.), eller online coaching til 799 kr./md.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  return pageSeo(
+    "/ydelser",
+    {
+      title: t.servicesPage.metaTitle,
+      description: t.servicesPage.metaDescription,
+    },
+    locale
+  );
+}
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+
   return (
     <>
       <PageHero
-        eyebrow="Ydelser"
-        title="Personlig træning eller online coaching"
-        description="PT er 1:1 med mig i Viborg Fitness Gym — enkelt session eller klippekort. Online coaching er til dig, der træner selv — med program, kostplan og opfølgning."
+        eyebrow={t.servicesPage.eyebrow}
+        title={t.servicesPage.title}
+        description={t.servicesPage.description}
       />
 
       <section className="section-padding">
         <div className="container-custom space-y-5">
-          {products.map((product) => (
+          {products.map((raw) => {
+            const product = localizeProduct(raw, locale);
+            return (
             <article
               key={product.id}
               className={cn(
@@ -115,7 +129,7 @@ export default function ServicesPage() {
                       product.emphasis === "premium" ? "text-sage" : "text-ink/40"
                     )}
                   >
-                    Sådan foregår det
+                    {t.servicesPage.how}
                   </h3>
                   <ol className="mt-3 space-y-2">
                     {product.how.map((step, index) => (
@@ -156,15 +170,16 @@ export default function ServicesPage() {
                 </Button>
               </div>
             </article>
-          ))}
+            );
+          })}
           <p className="pt-4 text-center text-sm text-ink/55">
-            Usikker på hvad der passer?{" "}
-            <Link
+            {t.servicesPage.unsure}{" "}
+            <LocaleLink
               href="/kontakt"
               className="font-medium text-ink underline decoration-sage/50 underline-offset-4 hover:text-sage"
             >
-              Tag en uforpligtende snak
-            </Link>
+              {t.servicesPage.talk}
+            </LocaleLink>
             .
           </p>
         </div>

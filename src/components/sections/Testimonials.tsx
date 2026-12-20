@@ -2,14 +2,17 @@ import Image from "next/image";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { hasTestimonials, testimonials } from "@/lib/testimonials";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export function Testimonials() {
+export async function Testimonials() {
   if (!hasTestimonials()) return null;
+  const t = getDictionary(await getRequestLocale());
 
   return (
     <AnimatedSection>
       <div className="container-custom">
-        <SectionHeading eyebrow="Forløb" title="Det, folk kommer for" />
+        <SectionHeading eyebrow={t.testimonials.eyebrow} title={t.testimonials.title} />
         <ul className="grid gap-5 md:grid-cols-2">
           {testimonials.map((item) => (
             <li
@@ -39,7 +42,7 @@ export function Testimonials() {
                   <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-sand">
                     <Image
                       src={item.beforeImage}
-                      alt={`${item.name}, før`}
+                      alt={`${item.name}, ${t.testimonials.before}`}
                       fill
                       className="object-cover"
                       sizes="(min-width: 768px) 16rem, 45vw"
@@ -48,7 +51,7 @@ export function Testimonials() {
                   <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-sand">
                     <Image
                       src={item.afterImage}
-                      alt={`${item.name}, efter`}
+                      alt={`${item.name}, ${t.testimonials.after}`}
                       fill
                       className="object-cover"
                       sizes="(min-width: 768px) 16rem, 45vw"

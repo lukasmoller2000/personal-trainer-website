@@ -5,6 +5,7 @@ import { motion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { track, type TrackEvent } from "@/lib/track";
 import { forwardRef, type ReactNode } from "react";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "light" | "accent";
 type ButtonSize = "sm" | "md" | "lg";
@@ -37,6 +38,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     { className, variant = "primary", size = "md", href, trackEvent, children, onClick, ...props },
     ref
   ) => {
+    const { href: localize } = useI18n();
     const classes = cn(
       "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
       variants[variant],
@@ -65,7 +67,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       }
 
       return (
-        <Link href={href} className={classes} onClick={handleTrack}>
+        <Link href={localize(href)} className={classes} onClick={handleTrack}>
           {children}
         </Link>
       );

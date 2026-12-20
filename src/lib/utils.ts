@@ -100,8 +100,11 @@ export function socialInstagramHref(personal = true) {
   return personal ? siteConfig.links.instagramPersonal : siteConfig.links.instagram;
 }
 
-export function formatPrice(amount?: number) {
+export function formatPrice(amount?: number, locale: "da" | "en" = "da") {
   if (amount == null) return null;
+  if (locale === "en") {
+    return `${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }).format(amount)} DKK`;
+  }
   return new Intl.NumberFormat("da-DK", {
     style: "currency",
     currency: "DKK",
@@ -109,19 +112,27 @@ export function formatPrice(amount?: number) {
   }).format(amount);
 }
 
-export function priceLabel(product: {
-  price?: number;
-  tagline: string;
-  pricePrefix?: string;
-  priceSuffix?: string;
-}) {
-  const formatted = formatPrice(product.price);
+/** Rough EUR figure for English display only. Checkout stays in DKK. */
+export function approxEurAmount(amount: number) {
+  return Math.round(amount / 7.46);
+}
+
+export function priceLabel(
+  product: {
+    price?: number;
+    tagline: string;
+    pricePrefix?: string;
+    priceSuffix?: string;
+  },
+  locale: "da" | "en" = "da"
+) {
+  const formatted = formatPrice(product.price, locale);
   if (!formatted) return product.tagline;
   return `${product.pricePrefix ?? ""}${formatted}${product.priceSuffix ?? ""}`;
 }
 
-export function formatDate(isoDate: string) {
-  return new Intl.DateTimeFormat("da-DK", {
+export function formatDate(isoDate: string, locale: "da" | "en" = "da") {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "da-DK", {
     weekday: "long",
     day: "numeric",
     month: "long",

@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { SiteVideo } from "@/components/ui/SiteVideo";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 import { siteConfig } from "@/lib/utils";
 
 const fadeUp = {
@@ -21,6 +22,7 @@ const HERO_LOGO = {
 
 export function Hero() {
   const reduceMotion = useReducedMotion();
+  const { t } = useI18n();
 
   return (
     <section className="relative overflow-hidden bg-ink text-white">
@@ -37,7 +39,7 @@ export function Hero() {
             <div className="hero-logo-lockup">
               <Image
                 src={HERO_LOGO.src}
-                alt={`${siteConfig.name} — ${siteConfig.role}`}
+                alt={`${siteConfig.name} — ${t.role}`}
                 width={HERO_LOGO.width}
                 height={HERO_LOGO.height}
                 priority
@@ -47,7 +49,7 @@ export function Hero() {
               />
             </div>
             <p className="mt-5 text-[11px] font-semibold tracking-[0.22em] text-white/50 uppercase sm:mt-6">
-              Personlig træner i Viborg
+              {t.hero.eyebrow}
             </p>
           </motion.div>
 
@@ -55,16 +57,16 @@ export function Hero() {
             variants={fadeUp}
             className="font-display max-w-full text-[1.7rem] font-extrabold italic uppercase leading-[0.92] tracking-tight min-[400px]:text-[1.9rem] sm:text-[2.35rem] md:text-[2.6rem] lg:text-[2.75rem] xl:text-[2.95rem]"
           >
-            Muskelopbygning,
-            <span className="mt-2 block">Styrke</span>
-            <span className="mt-2 block text-sage">og fedttab</span>
+            {t.hero.titleLine1}
+            <span className="mt-2 block">{t.hero.titleLine2}</span>
+            <span className="mt-2 block text-sage">{t.hero.titleLine3}</span>
           </motion.h1>
 
           <motion.p
             variants={fadeUp}
             className="mt-10 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg md:mt-12 md:text-xl md:leading-relaxed"
           >
-            Jeg hjælper dig med målrettet træning — 1:1 i{" "}
+            {t.hero.bodyBeforeGym}{" "}
             <a
               href={siteConfig.gymUrl}
               target="_blank"
@@ -73,7 +75,7 @@ export function Hero() {
             >
               {siteConfig.venue}
             </a>{" "}
-            eller online coaching, hvis du træner selv. Klar plan, struktur og løbende opfølgning.
+            {t.hero.bodyAfterGym}
           </motion.p>
 
           <motion.div
@@ -86,7 +88,7 @@ export function Hero() {
               trackEvent="pt_cta_clicked"
               className="group min-h-12 px-7 text-[13px] font-semibold tracking-[0.14em] uppercase"
             >
-              Book personlig træning
+              {t.hero.bookPt}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Button>
             <Button
@@ -95,7 +97,7 @@ export function Hero() {
               size="lg"
               className="min-h-12 px-7 text-[13px] font-semibold tracking-[0.14em] uppercase"
             >
-              Tag en uforpligtende snak
+              {t.hero.talk}
             </Button>
           </motion.div>
         </motion.div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { HEALTH_CONSENT } from "@/lib/health-consent";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 export function HealthConsentCheckbox({
   checked,
@@ -9,6 +10,9 @@ export function HealthConsentCheckbox({
   checked: boolean;
   onChange: (value: boolean) => void;
 }) {
+  const { locale, t } = useI18n();
+  const copy = locale === "en" ? t.health : HEALTH_CONSENT;
+
   return (
     <div className="rounded-xl border border-sand bg-sand/40 p-4">
       <label className="flex items-start gap-3 text-sm text-ink/80">
@@ -20,8 +24,8 @@ export function HealthConsentCheckbox({
           data-testid="health-consent"
         />
         <span>
-          <span className="font-medium text-ink">{HEALTH_CONSENT.checkboxLabel}</span>
-          <span className="mt-1 block text-ink/55">{HEALTH_CONSENT.help}</span>
+          <span className="font-medium text-ink">{copy.checkboxLabel}</span>
+          <span className="mt-1 block text-ink/55">{copy.help}</span>
         </span>
       </label>
     </div>

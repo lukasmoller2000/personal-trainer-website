@@ -9,49 +9,60 @@ import { getCompanyConfig } from "@/lib/commerce";
 import { phoneTelHref } from "@/lib/contact-ui";
 import { siteConfig } from "@/lib/utils";
 import { pageSeo } from "@/lib/seo";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export const metadata: Metadata = pageSeo("/kontakt", {
-  title: "Kontakt – personlig træner i Viborg",
-  description:
-    "Tag en uforpligtende snak med Lukas Møller om personlig træning i Viborg, online coaching, eller hvilket program der passer.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  return pageSeo(
+    "/kontakt",
+    {
+      title: t.contactPage.metaTitle,
+      description: t.contactPage.metaDescription,
+    },
+    locale
+  );
+}
 
-const company = getCompanyConfig();
+export default async function ContactPage() {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  const company = getCompanyConfig();
 
-const info = [
-  {
-    icon: Mail,
-    label: "Email",
-    value: company.email,
-    href: `mailto:${company.email}`,
-  },
-  {
-    icon: Phone,
-    label: "Telefon",
-    value: siteConfig.links.phone,
-    href: phoneTelHref(siteConfig.links.phone),
-  },
-  {
-    icon: MapPin,
-    label: "Træningssted",
-    value: `${siteConfig.venue}, ${siteConfig.address}`,
-    href: siteConfig.gymUrl,
-  },
-  {
-    icon: Clock,
-    label: "Åbningstider i gymmet",
-    value: siteConfig.hours,
-    href: undefined,
-  },
-];
+  const info = [
+    {
+      icon: Mail,
+      label: t.common.email,
+      value: company.email,
+      href: `mailto:${company.email}`,
+    },
+    {
+      icon: Phone,
+      label: t.common.phone,
+      value: siteConfig.links.phone,
+      href: phoneTelHref(siteConfig.links.phone),
+    },
+    {
+      icon: MapPin,
+      label: t.common.trainingVenue,
+      value: `${siteConfig.venue}, ${siteConfig.address}`,
+      href: siteConfig.gymUrl,
+    },
+    {
+      icon: Clock,
+      label: t.contactPage.hoursLabel,
+      value: t.hours,
+      href: undefined,
+    },
+  ];
 
-export default function ContactPage() {
   return (
     <>
       <PageHero
-        eyebrow="Kontakt"
-        title="Tag en uforpligtende snak"
-        description="Usikker på om personlig træning i Viborg eller online coaching passer? Book en tid, skriv på WhatsApp, eller ring — så tager vi en snak om dit mål."
+        eyebrow={t.contactPage.eyebrow}
+        title={t.contactPage.title}
+        description={t.contactPage.description}
       >
         <ContactActions />
       </PageHero>
@@ -69,7 +80,7 @@ export default function ContactPage() {
               >
                 {siteConfig.venue}
               </a>
-              , træningssted {siteConfig.address}. {siteConfig.hours}.{" "}
+              , {t.common.trainingVenue.toLowerCase()} {siteConfig.address}. {t.hours}.{" "}
               <GymInstagramLink className="underline decoration-sage/50 underline-offset-4 hover:text-sage" />
             </p>
           </div>

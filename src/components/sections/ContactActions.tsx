@@ -1,11 +1,16 @@
+"use client";
+
 import { Button } from "@/components/ui/Button";
 import { phoneTelHref, whatsappHref } from "@/lib/contact-ui";
 import { siteConfig } from "@/lib/utils";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 export const CONTACT_WHATSAPP_MESSAGE =
   "Hej Lukas, jeg vil gerne høre mere om personlig træning.";
 
 export function ContactActions({ inverted = true }: { inverted?: boolean }) {
+  const { t } = useI18n();
+
   return (
     <div>
       <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -15,19 +20,19 @@ export function ContactActions({ inverted = true }: { inverted?: boolean }) {
           trackEvent="pt_cta_clicked"
           className="w-full uppercase tracking-[0.14em] sm:w-auto"
         >
-          Book personlig træning
+          {t.contactPage.bookPt}
         </Button>
         <Button
-          href={whatsappHref(siteConfig.links.phone, CONTACT_WHATSAPP_MESSAGE)}
+          href={whatsappHref(siteConfig.links.phone, t.contactPage.whatsappMessage)}
           variant={inverted ? "accent" : "outline"}
           size="lg"
           className="w-full uppercase tracking-[0.14em] sm:w-auto"
         >
-          Skriv på WhatsApp
+          {t.contactPage.whatsapp}
         </Button>
       </div>
       <p className={inverted ? "mt-4 text-sm text-cream/60" : "mt-4 text-sm text-ink/55"}>
-        Eller ring på{" "}
+        {t.contactPage.orCall}{" "}
         <a
           href={phoneTelHref(siteConfig.links.phone)}
           className={

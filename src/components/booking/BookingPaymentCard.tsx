@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { PaymentCanceledBanner } from "@/components/booking/PaymentCanceledBanner";
-import { cancellationConfig, sessionDuration } from "@/lib/commerce";
 import { EARLY_PERFORMANCE_CONSENT } from "@/lib/early-performance";
 import { formatDate } from "@/lib/utils";
 import { readErrorMessage } from "@/lib/validation";
-import Link from "next/link";
+import { LocaleLink } from "@/components/i18n/LocaleLink";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { interpolate } from "@/lib/i18n/dictionaries";
+import { localeHeaders, localizeClientError } from "@/lib/i18n/client-fetch";
 
 export function BookingPaymentCard({
   paymentToken,
@@ -28,6 +30,8 @@ export function BookingPaymentCard({
   canceled?: boolean;
   paymentsReady?: boolean;
 }) {
+  const { locale, t } = useI18n();
+  const earlyCopy = locale === "en" ? t.earlyPerformance : EARLY_PERFORMANCE_CONSENT;
   const [earlyPerformanceRequested, setEarlyPerformanceRequested] = useState<boolean>(
     EARLY_PERFORMANCE_CONSENT.defaultChecked
   );
@@ -36,7 +40,7 @@ export function BookingPaymentCard({
 
   const pay = async () => {
     if (!earlyPerformanceRequested) {
-      setError("Bekræft, at du ønsker at ydelsen kan begynde, før fortrydelsesfristen er udløbet.");
+      setError(t.booking.earlyPerformanceRequired);
       return;
     }
     setSubmitting(true);
@@ -44,23 +48,28 @@ export function BookingPaymentCard({
     try {
       const response = await fetch("/api/checkout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: localeHeaders(locale, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           productId: "session",
           paymentToken,
           earlyPerformanceRequested,
+          locale,
         }),
       });
       if (!response.ok) {
-        throw new Error(await readErrorMessage(response, "Betaling kunne ikke startes"));
+        throw new Error(
+          localizeClientError(await readErrorMessage(response, t.payment.startFailed), locale)
+        );
       }
       const data = (await response.json()) as { url?: string };
       if (!data.url) {
-        throw new Error("Betaling kunne ikke startes");
+        throw new Error(t.payment.startFailed);
       }
       window.location.href = data.url;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Noget gik galt");
+      setError(
+        err instanceof Error ? localizeClientError(err.message, locale) : t.common.somethingWrong
+      );
       setSubmitting(false);
     }
   };
@@ -69,24 +78,21 @@ export function BookingPaymentCard({
     <div className="mx-auto max-w-xl rounded-2xl border border-sand bg-white p-8 md:p-12">
       {canceled ? <PaymentCanceledBanner productId="session" /> : null}
       <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
-        Betal din træning
+        {t.payment.paySessionTitle}
       </h1>
       <p className="mt-3 text-ink/60">
-        Tiden er bekræftet. Den gælder først, når betalingen er gennemført.
+        {t.payment.paySessionBody}
       </p>
       <dl className="mt-8 space-y-3 text-sm">
-        <Row label="Ydelse" value={productName} />
-        <Row label="Dato" value={formatDate(date)} />
-        <Row label="Tidspunkt" value={time} />
-        <Row label="Pris" value={amountLabel} />
+        <Row label={t.booking.service} value={productName} />
+        <Row label={t.booking.date} value={formatDate(date, locale)} />
+        <Row label={t.booking.time} value={time} />
+        <Row label={t.booking.price} value={amountLabel} />
       </dl>
       {priceNote ? <p className="mt-3 text-sm text-ink/55">{priceNote}</p> : null}
       <div className="mt-6 space-y-2 text-sm text-ink/55">
-        <p>{sessionDuration.copy}</p>
-        <p>
-          Afbudsreglen på {cancellationConfig.freeCancelHours} timer gælder for bekræftede tider,
-          når betalingen er gennemført.
-        </p>
+        <p>{t.session.copy}</p>
+        <p>{t.payment.cancelRulePaid}</p>
       </div>
       <div className="mt-6 rounded-xl border border-sand bg-sand/40 p-4">
         <label className="flex items-start gap-3 text-sm text-ink/80">
@@ -98,8 +104,8 @@ export function BookingPaymentCard({
             data-testid="early-performance-consent"
           />
           <span>
-            <span className="font-medium text-ink">{EARLY_PERFORMANCE_CONSENT.checkboxLabel}</span>
-            <span className="mt-1 block text-ink/55">{EARLY_PERFORMANCE_CONSENT.help}</span>
+            <span className="font-medium text-ink">{earlyCopy.checkboxLabel}</span>
+            <span className="mt-1 block text-ink/55">{earlyCopy.help}</span>
           </span>
         </label>
       </div>
@@ -110,23 +116,22 @@ export function BookingPaymentCard({
       ) : null}
       {!paymentsReady ? (
         <p className="mt-4 text-sm text-ink/55">
-          Online betaling er ikke slået til endnu. Brug linket, når Lukas har aktiveret betaling,
-          eller skriv til ham.
+          {t.payment.paymentsOff}
         </p>
       ) : null}
       <p className="mt-4 text-sm text-ink/50">
-        Læs{" "}
-        <Link href="/privatliv" className="underline underline-offset-2 hover:text-ink">
-          privatlivspolitik
-        </Link>{" "}
-        og{" "}
-        <Link href="/vilkaar" className="underline underline-offset-2 hover:text-ink">
-          handelsbetingelser
-        </Link>
+        {t.booking.read}{" "}
+        <LocaleLink href="/privatliv" className="underline underline-offset-2 hover:text-ink">
+          {t.booking.privacy}
+        </LocaleLink>{" "}
+        {t.booking.and}{" "}
+        <LocaleLink href="/vilkaar" className="underline underline-offset-2 hover:text-ink">
+          {t.booking.terms}
+        </LocaleLink>
         .
       </p>
       <Button className="mt-8 w-full" onClick={() => void pay()} disabled={submitting}>
-        {submitting ? "Går til betaling..." : `Betal ${amountLabel}`}
+        {submitting ? t.booking.goingToPayment : interpolate(t.payment.payAmount, { amount: amountLabel })}
       </Button>
     </div>
   );

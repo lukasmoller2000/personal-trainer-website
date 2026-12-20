@@ -1,10 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Archivo, Outfit } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
-import { getSiteUrl, siteConfig } from "@/lib/utils";
+import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { siteConfig } from "@/lib/utils";
 import { siteJsonLd } from "@/lib/seo";
+import { getRequestLocale, getRequestOrigin } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { hreflangLanguages, htmlLang, ogLocale } from "@/lib/i18n/config";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -21,81 +26,90 @@ const archivo = Archivo({
   display: "swap",
 });
 
-const siteUrl = getSiteUrl();
-
 export const viewport: Viewport = {
   themeColor: "#f3f1ec",
   width: "device-width",
   initialScale: 1,
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Lukas Møller – Personlig træner i Viborg",
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  keywords: [
-    "Lukas Møller",
-    "personlig træner Viborg",
-    "PT Viborg",
-    "personlig træning Viborg",
-    "online coaching",
-    "styrketræning",
-    "book personlig træning",
-  ],
-  openGraph: {
-    type: "website",
-    locale: "da_DK",
-    title: "Lukas Møller – Personlig træner i Viborg",
-    description: siteConfig.description,
-    siteName: siteConfig.name,
-    images: [
-      {
-        url: "/images/lukas-portrait.png",
-        width: 473,
-        height: 922,
-        alt: "Lukas Møller, personlig træner i Viborg",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Lukas Møller – Personlig træner i Viborg",
-    description: siteConfig.description,
-    images: ["/images/lukas-portrait.png"],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  const siteUrl = await getRequestOrigin();
+  const path = locale === "en" ? "/en" : "/";
 
-export default function RootLayout({
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: t.meta.title,
+      template: `%s | ${siteConfig.name}`,
+    },
+    description: t.meta.description,
+    keywords: t.meta.keywords,
+    alternates: {
+      canonical: path,
+      languages: hreflangLanguages("/"),
+    },
+    openGraph: {
+      type: "website",
+      locale: ogLocale(locale),
+      title: t.meta.title,
+      description: t.meta.description,
+      siteName: siteConfig.name,
+      url: path,
+      images: [
+        {
+          url: "/images/lukas-portrait.png",
+          width: 473,
+          height: 922,
+          alt: t.meta.portraitAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t.meta.title,
+      description: t.meta.description,
+      images: ["/images/lukas-portrait.png"],
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const jsonLd = siteJsonLd(siteUrl);
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  const siteUrl = await getRequestOrigin();
+  const jsonLd = siteJsonLd(siteUrl, locale);
 
   return (
-    <html lang="da" className={`${outfit.variable} ${archivo.variable}`}>
+    <html lang={htmlLang(locale)} className={`${outfit.variable} ${archivo.variable}`}>
       <body className="font-sans antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <a
-          href="#indhold"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-sage focus:px-4 focus:py-2 focus:text-ink"
-        >
-          Spring til indhold
-        </a>
-        <Navbar />
-        <main id="indhold">{children}</main>
-        <Footer />
-        <ScrollToTop />
+        <Suspense fallback={null}>
+          <LocaleProvider locale={locale}>
+            <a
+              href="#indhold"
+              className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-sage focus:px-4 focus:py-2 focus:text-ink"
+            >
+              {t.skipToContent}
+            </a>
+            <Navbar />
+            <main id="indhold">{children}</main>
+            <Footer />
+            <ScrollToTop />
+          </LocaleProvider>
+        </Suspense>
       </body>
     </html>
   );

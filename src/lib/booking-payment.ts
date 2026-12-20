@@ -504,16 +504,21 @@ export function buildFailedPaymentCustomerEmail(input: {
 
 export function publicPaymentPageView(
   booking: SessionBookingSnapshot,
-  pricing?: { amountOre?: number | null; priceNote?: string | null }
+  pricing?: { amountOre?: number | null; priceNote?: string | null },
+  locale: "da" | "en" = "da"
 ) {
   const amountOre = pricing?.amountOre ?? sessionCheckoutAmountOre();
+  const amount = amountOre != null ? amountOre / 100 : 450;
   return {
-    productName: getProduct("session")?.name ?? "Personlig træning",
+    productName:
+      locale === "en"
+        ? "Personal training"
+        : getProduct("session")?.name ?? "Personlig træning",
     date: booking.date ?? null,
     time: booking.time ?? null,
     name: booking.name ?? "",
     amountOre,
-    amountLabel: amountOre != null ? `${amountOre / 100} kr.` : "450 kr.",
+    amountLabel: locale === "en" ? `${amount} DKK` : `${amount} kr.`,
     priceNote: pricing?.priceNote ?? null,
     status: booking.status,
   };

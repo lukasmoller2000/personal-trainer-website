@@ -5,12 +5,21 @@ import { PageHero } from "@/components/ui/PageHero";
 import { getVatSettings, isPaymentsReady } from "@/lib/commerce";
 import { PAYMENT_CANCEL_QUERY } from "@/lib/payment-result";
 import { pageSeo } from "@/lib/seo";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export const metadata: Metadata = pageSeo("/booking", {
-  title: "Book personlig træning i Viborg",
-  description:
-    "Book 1:1 PT i Viborg Fitness Gym, send en forespørgsel på 5 træninger, eller send en forespørgsel om online coaching.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  return pageSeo(
+    "/booking",
+    {
+      title: t.bookingPage.metaTitle,
+      description: t.bookingPage.metaDescription,
+    },
+    locale
+  );
+}
 
 export default async function BookingPage({
   searchParams,
@@ -21,16 +30,15 @@ export default async function BookingPage({
   const paymentsEnabled = isPaymentsReady();
   const collectBirthYear = getVatSettings().collectBirthYear;
   const paymentCanceled = betaling === PAYMENT_CANCEL_QUERY;
+  const t = getDictionary(await getRequestLocale());
 
   return (
     <>
       <PageHero
-        eyebrow="Booking"
-        title="Book eller send forespørgsel"
+        eyebrow={t.bookingPage.eyebrow}
+        title={t.bookingPage.title}
         description={
-          paymentsEnabled
-            ? "Vælg 1 træning, klippekort til 5 træninger eller online coaching. Enkelt PT bookes med tid. Klippekort købes først — tider bookes bagefter."
-            : "Dette er en forespørgsel — ikke en bekræftet tid. 1 træning: vælg ønsket dato og tid i Viborg Fitness Gym (træningssted). 5 træninger: uden tid nu — tider bookes, når klippekortet er aktivt. Online coaching: opstart aftales. Jeg vender tilbage med bekræftelse og betalingsinfo. 24-timers afbudsreglen gælder for bekræftede tider."
+          paymentsEnabled ? t.bookingPage.descriptionPayments : t.bookingPage.descriptionInquiry
         }
       />
       <section className="pb-20 pt-10 md:pb-28">

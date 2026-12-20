@@ -54,8 +54,8 @@ export function getCalendarDays(year: number, month: number) {
 
 export const weekdayLabels = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
 
-export function monthTitle(year: number, month: number) {
-  return new Intl.DateTimeFormat("da-DK", {
+export function monthTitle(year: number, month: number, locale: "da" | "en" = "da") {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "da-DK", {
     month: "long",
     year: "numeric",
   }).format(new Date(year, month, 1));

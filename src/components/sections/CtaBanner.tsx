@@ -1,9 +1,13 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
+import { LocaleLink } from "@/components/i18n/LocaleLink";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export function CtaBanner() {
+export async function CtaBanner() {
+  const t = getDictionary(await getRequestLocale());
+
   return (
     <AnimatedSection className="relative overflow-hidden bg-ink py-24 md:py-32">
       <div className="absolute inset-0">
@@ -18,14 +22,13 @@ export function CtaBanner() {
       </div>
       <div className="container-custom relative z-10 max-w-3xl text-center">
         <p className="mb-4 text-[0.65rem] font-semibold uppercase leading-relaxed tracking-[0.14em] text-sage sm:text-xs sm:tracking-[0.22em]">
-          Personlig træning · Online coaching
+          {t.cta.eyebrow}
         </p>
         <h2 className="font-display text-4xl font-extrabold italic uppercase leading-[0.92] tracking-tight text-cream text-balance md:text-6xl">
-          Klar til at rykke dig?
+          {t.cta.title}
         </h2>
         <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-cream/80 md:text-lg">
-          Book 1:1 i Viborg, start online coaching, eller skriv hvis du er i tvivl om hvad der
-          passer.
+          {t.cta.body}
         </p>
         <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <Button
@@ -34,7 +37,7 @@ export function CtaBanner() {
             trackEvent="pt_cta_clicked"
             className="uppercase tracking-[0.14em]"
           >
-            Book personlig træning
+            {t.cta.bookPt}
           </Button>
           <Button
             href="/booking?produkt=online"
@@ -43,16 +46,16 @@ export function CtaBanner() {
             trackEvent="coaching_cta_clicked"
             className="uppercase tracking-[0.14em]"
           >
-            Start online coaching
+            {t.cta.startOnline}
           </Button>
         </div>
         <p className="mt-5">
-          <Link
+          <LocaleLink
             href="/kontakt"
             className="text-sm font-medium text-cream/70 underline decoration-sage/40 underline-offset-4 hover:text-sage"
           >
-            Tag en uforpligtende snak
-          </Link>
+            {t.cta.talk}
+          </LocaleLink>
         </p>
       </div>
     </AnimatedSection>

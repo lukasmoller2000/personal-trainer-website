@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 const SHOW_AFTER_PX = 400;
 
@@ -12,9 +13,11 @@ function prefersReducedMotion() {
 }
 
 export function ScrollToTop() {
+  const { t } = useI18n();
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
-  const raiseForBlueprint = pathname === "/blueprint";
+  const raiseForBlueprint =
+    pathname === "/blueprint" || pathname === "/en/blueprint";
 
   useEffect(() => {
     const onScroll = () => {
@@ -36,7 +39,7 @@ export function ScrollToTop() {
   return (
     <button
       type="button"
-      aria-label="Rul til toppen"
+      aria-label={t.common.scrollTop}
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       onClick={handleClick}

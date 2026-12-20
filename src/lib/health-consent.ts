@@ -95,7 +95,49 @@ export const HEALTH_WEIGHT_DIET_KEYWORDS = [
 ] as const;
 
 /** Multi-word phrases that are clearly health-related. */
-export const HEALTH_PHRASES = ["ondt i"] as const;
+export const HEALTH_PHRASES = ["ondt i", "pain in"] as const;
+
+/** English health terms so the same consent gate works for English visitors. */
+export const HEALTH_KEYWORDS_EN = [
+  "injury",
+  "injured",
+  "illness",
+  "disease",
+  "medication",
+  "medicine",
+  "pain",
+  "diagnosis",
+  "diagnosed",
+  "surgery",
+  "operated",
+  "prescription",
+  "physiotherapy",
+  "physiotherapist",
+  "hernia",
+  "arthritis",
+  "diabetes",
+  "asthma",
+  "sprain",
+  "sprained",
+  "fracture",
+  "broken",
+  "infection",
+  "inflammation",
+  "pregnant",
+  "pregnancy",
+  "sciatica",
+  "migraine",
+  "depression",
+  "hospital",
+  "doctor",
+] as const;
+
+export const HEALTH_WEIGHT_DIET_KEYWORDS_EN = [
+  "eating disorder",
+  "anorexia",
+  "bulimia",
+  "underweight",
+] as const;
 
 const MIN_SUBSTRING_LENGTH = 5;
 
@@ -121,8 +163,14 @@ export function looksLikeHealthData(text: string): boolean {
   for (const keyword of HEALTH_KEYWORDS) {
     if (hasKeyword(normalized, keyword)) return true;
   }
+  for (const keyword of HEALTH_KEYWORDS_EN) {
+    if (hasKeyword(normalized, keyword)) return true;
+  }
   for (const keyword of HEALTH_WEIGHT_DIET_KEYWORDS) {
     if (hasKeyword(normalized, keyword)) return true;
+  }
+  for (const keyword of HEALTH_WEIGHT_DIET_KEYWORDS_EN) {
+    if (normalized.includes(keyword) || hasKeyword(normalized, keyword)) return true;
   }
 
   return false;
@@ -135,11 +183,18 @@ export function readHealthConsent(body: Record<string, unknown>): boolean {
 export function evaluateHealthConsent(input: {
   texts: Array<string | null | undefined>;
   consent: boolean;
+  locale?: "da" | "en";
 }): { ok: true } | { ok: false; error: string } {
   if (input.consent) return { ok: true };
   const combined = input.texts.filter((value): value is string => Boolean(value)).join("\n");
   if (looksLikeHealthData(combined)) {
-    return { ok: false, error: HEALTH_CONSENT.requiredError };
+    return {
+      ok: false,
+      error:
+        input.locale === "en"
+          ? "If you write about health (for example injury, illness, medication, or pain), either tick the consent box or remove that information."
+          : HEALTH_CONSENT.requiredError,
+    };
   }
   return { ok: true };
 }

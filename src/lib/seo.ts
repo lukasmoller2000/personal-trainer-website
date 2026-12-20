@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import { getCompanyConfig } from "@/lib/commerce";
 import { siteConfig } from "@/lib/utils";
+import { hreflangLanguages, localizePath, type Locale } from "@/lib/i18n/config";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export function pageSeo(path: string, meta: Metadata = {}): Metadata {
+export function pageSeo(path: string, meta: Metadata = {}, locale: Locale = "da"): Metadata {
   const title = typeof meta.title === "string" ? meta.title : undefined;
   const description = typeof meta.description === "string" ? meta.description : undefined;
+  const localized = localizePath(path, locale);
 
   return {
     ...meta,
     alternates: {
-      canonical: path,
+      canonical: localized,
+      languages: hreflangLanguages(path),
       ...meta.alternates,
     },
     openGraph: {
-      url: path,
+      url: localized,
+      locale: locale === "en" ? "en_GB" : "da_DK",
       ...(title ? { title } : {}),
       ...(description ? { description } : {}),
       ...meta.openGraph,
@@ -32,8 +37,9 @@ function trainingPostalAddress() {
   };
 }
 
-export function siteJsonLd(siteUrl: string) {
+export function siteJsonLd(siteUrl: string, locale: Locale = "da") {
   const company = getCompanyConfig();
+  const t = getDictionary(locale);
   const personId = `${siteUrl}/#person`;
   const businessId = `${siteUrl}/#business`;
   const gymId = `${siteUrl}/#gym`;
@@ -62,7 +68,7 @@ export function siteJsonLd(siteUrl: string) {
         "@type": "Person",
         "@id": personId,
         name: siteConfig.trainer,
-        jobTitle: siteConfig.role,
+        jobTitle: t.role,
         url: siteUrl,
         image,
         email: siteConfig.links.email,
@@ -74,7 +80,7 @@ export function siteJsonLd(siteUrl: string) {
         "@type": "LocalBusiness",
         "@id": businessId,
         name: siteConfig.name,
-        description: siteConfig.description,
+        description: t.meta.description,
         url: siteUrl,
         image,
         logo,
@@ -100,10 +106,9 @@ export function siteJsonLd(siteUrl: string) {
       {
         "@type": "Service",
         "@id": ptId,
-        name: "Personlig træning",
-        serviceType: "Personlig træning",
-        description:
-          "1:1 personlig træning i Viborg Fitness Gym med Lukas Møller. Teknik, styrke og progression.",
+        name: t.products.session.name,
+        serviceType: t.products.session.name,
+        description: t.products.session.description,
         provider: { "@id": personId },
         areaServed: siteConfig.location,
         offers: [
@@ -115,7 +120,7 @@ export function siteJsonLd(siteUrl: string) {
           },
           {
             "@type": "Offer",
-            name: "5 træninger",
+            name: t.products["pack-5"].name,
             price: "1900",
             priceCurrency: "DKK",
           },
@@ -126,8 +131,7 @@ export function siteJsonLd(siteUrl: string) {
         "@id": coachingId,
         name: "Online Coaching",
         serviceType: "Online coaching",
-        description:
-          "Løbende online coaching med træningsprogram, kostplan og opfølgning.",
+        description: t.products.online.description,
         provider: { "@id": personId },
         areaServed: "DK",
         offers: {

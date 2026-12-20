@@ -3,20 +3,31 @@ import { FAQ } from "@/components/sections/FAQ";
 import { PageHero } from "@/components/ui/PageHero";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { pageSeo } from "@/lib/seo";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 
-export const metadata: Metadata = pageSeo("/faq", {
-  title: "FAQ – personlig træning og online coaching",
-  description:
-    "Ofte stillede spørgsmål om personlig træning i Viborg, Online Coaching og booking hos Lukas Møller.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  return pageSeo(
+    "/faq",
+    {
+      title: t.faqPage.metaTitle,
+      description: t.faqPage.metaDescription,
+    },
+    locale
+  );
+}
 
-export default function FAQPage() {
+export default async function FAQPage() {
+  const t = getDictionary(await getRequestLocale());
+
   return (
     <>
       <PageHero
-        eyebrow="FAQ"
-        title="Spørgsmål og svar"
-        description="Det, folk typisk spørger om, før de booker PT eller starter Online Coaching."
+        eyebrow={t.faqPage.eyebrow}
+        title={t.faqPage.title}
+        description={t.faqPage.description}
       />
       <FAQ showHeading={false} />
       <CtaBanner />

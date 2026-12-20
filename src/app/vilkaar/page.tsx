@@ -4,32 +4,50 @@ import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { pageSeo } from "@/lib/seo";
 import { companyAddressLines } from "@/lib/commerce";
 import { getTermsCopy } from "@/lib/legal";
+import { getRequestLocale } from "@/lib/i18n/locale";
+import { getDictionary, interpolate } from "@/lib/i18n/dictionaries";
 
-export const metadata: Metadata = pageSeo("/vilkaar", {
-  title: "Handelsbetingelser",
-  description:
-    "Betingelser for personlig træning, klippekort og Online Coaching hos Lukas Møller.",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  return pageSeo(
+    "/vilkaar",
+    {
+      title: t.legalPages.termsTitle,
+      description: t.legalPages.termsDescription,
+    },
+    locale
+  );
+}
 
-export default function TermsPage() {
-  const terms = getTermsCopy();
+export default async function TermsPage() {
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  const terms = getTermsCopy(locale);
 
   return (
     <>
       <PageHero
-        eyebrow="Jura"
-        title="Handelsbetingelser"
-        description="Senest opdateret: september 2026"
+        eyebrow={t.legalPages.eyebrow}
+        title={t.legalPages.termsTitle}
+        description={t.legalPages.updated}
       />
       <AnimatedSection>
         <div className="container-custom max-w-3xl space-y-8 leading-relaxed text-ink/75">
+          {t.legalPages.translationNote ? (
+            <p className="rounded-2xl border border-sand bg-white px-5 py-4 text-sm text-ink/70">
+              {t.legalPages.translationNote}
+            </p>
+          ) : null}
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              1. Virksomheden
+              {t.legalPages.company}
             </h2>
             <p>
-              Personlig træning og de øvrige ydelser på siden købes af {terms.companyName} (
-              {terms.tradeName}).
+              {interpolate(t.legalPages.companyIntro, {
+                name: terms.companyName,
+                tradeName: terms.tradeName,
+              })}
             </p>
             <p className="mt-3">
               {terms.companyName}
@@ -47,24 +65,26 @@ export default function TermsPage() {
               </p>
             ) : null}
             <p className="mt-3">
-              Email: {terms.email}
+              {t.common.email}: {terms.email}
               <br />
-              Telefon: {terms.phone}
+              {t.common.phone}: {terms.phone}
             </p>
             <p className="mt-3">
-              Personlig træning foregår i {terms.trainingVenue}, {terms.trainingAddress}{" "}
-              (træningssted — ikke nødvendigvis virksomhedens forretningsadresse).
+              {interpolate(t.legalPages.venueNote, {
+                venue: terms.trainingVenue,
+                address: terms.trainingAddress,
+              })}
             </p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              2. Aftalen
+              {t.legalPages.agreement}
             </h2>
             <p>{terms.inquiryNotAgreement}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              3. Priser og betaling
+              {t.legalPages.prices}
             </h2>
             <p>{terms.prices}</p>
             <p className="mt-3">{terms.memberPrice}</p>
@@ -72,68 +92,68 @@ export default function TermsPage() {
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              4. Booking
+              {t.legalPages.booking}
             </h2>
             <p>{terms.booking}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              5. Aflysning og ombooking
+              {t.legalPages.cancellation}
             </h2>
             <p>{terms.cancellation}</p>
             <p className="mt-3">{terms.lateCancel}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              6. Udeblivelse
+              {t.legalPages.noShow}
             </h2>
             <p>{terms.noShow}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              7. Klippekort
+              {t.legalPages.clip}
             </h2>
             <p>{terms.clipCard}</p>
             <p className="mt-3">{terms.clipExpiry}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              8. Refundering
+              {t.legalPages.refund}
             </h2>
             <p>{terms.refund}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              9. Forbrugeraftaler og fortrydelse
+              {t.legalPages.withdrawal}
             </h2>
             <p>{terms.withdrawal}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              10. Online Coaching
+              {t.legalPages.online}
             </h2>
             <p>{terms.online}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              11. Sessionens varighed
+              {t.legalPages.duration}
             </h2>
             <p>{terms.sessionDuration}</p>
             <p className="mt-3">{terms.sessionNotAPromise}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              12. Træning, helbred og ansvar
+              {t.legalPages.health}
             </h2>
             <p>{terms.healthDisclaimer}</p>
             <p className="mt-3">{terms.liability}</p>
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              13. Kontakt
+              {t.legalPages.contact}
             </h2>
             <p>
-              Spørgsmål til aftalen, aflysning eller opsigelse sendes til:
+              {t.legalPages.contactBody}
               <br />
               {terms.email}
               <br />

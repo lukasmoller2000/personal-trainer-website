@@ -8,6 +8,10 @@ import {
   paymentSuccessNextStep,
 } from "@/lib/payment-result";
 import { formatDate } from "@/lib/utils";
+import { useI18n } from "@/components/i18n/LocaleProvider";
+import { interpolate, localizeProduct } from "@/lib/i18n/dictionaries";
+import { getProduct } from "@/lib/products";
+import { localeHeaders, localizeClientError } from "@/lib/i18n/client-fetch";
 
 type OrderView = {
   status: string;
@@ -23,12 +27,13 @@ type OrderView = {
 };
 
 export function PaymentConfirmation({ sessionId }: { sessionId: string }) {
+  const { locale, t } = useI18n();
   const [data, setData] = useState<OrderView | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!sessionId) {
-      setError("Betalingen kunne ikke findes.");
+      setError(t.payment.notFound);
       return;
     }
 
@@ -38,15 +43,16 @@ export function PaymentConfirmation({ sessionId }: { sessionId: string }) {
     const load = async () => {
       try {
         const response = await fetch(
-          `/api/orders/status?session_id=${encodeURIComponent(sessionId)}`
+          `/api/orders/status?session_id=${encodeURIComponent(sessionId)}`,
+          { headers: localeHeaders(locale) }
         );
         const json = (await response.json()) as OrderView & { error?: string };
         if (cancelled) return;
         if (!response.ok) {
           setError(
             json.error && !/session|stripe|order|id/i.test(json.error)
-              ? json.error
-              : "Kunne ikke hente betalingsstatus. Prøv igen om et øjeblik."
+              ? localizeClientError(json.error, locale)
+              : t.payment.statusFailed
           );
           return;
         }
@@ -57,12 +63,10 @@ export function PaymentConfirmation({ sessionId }: { sessionId: string }) {
             void load();
           }, 2000);
         } else if (json.status !== "paid" && json.status !== "failed" && attempts >= 15) {
-          setError(
-            "Betalingen er endnu ikke bekræftet. Tjek din mail om et øjeblik, eller skriv til Lukas hvis beløbet er trukket."
-          );
+          setError(t.payment.pendingTooLong);
         }
       } catch {
-        if (!cancelled) setError("Kunne ikke hente betalingsstatus. Prøv igen om et øjeblik.");
+        if (!cancelled) setError(t.payment.statusFailed);
       }
     };
 
@@ -70,20 +74,20 @@ export function PaymentConfirmation({ sessionId }: { sessionId: string }) {
     return () => {
       cancelled = true;
     };
-  }, [sessionId]);
+  }, [locale, sessionId, t.payment.notFound, t.payment.pendingTooLong, t.payment.statusFailed]);
 
   if (error) {
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-sand bg-white p-8 text-center md:p-12">
         <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
-          Vi kunne ikke bekræfte betalingen
+          {t.payment.couldNotConfirm}
         </h1>
         <p className="mt-4 text-ink/60">{error}</p>
         <p className="mt-3 text-sm text-ink/50">
-          Intet vises som betalt, før betalingen er bekræftet.
+          {t.payment.nothingPaidUntilConfirmed}
         </p>
         <Button href="/booking" className="mt-8">
-          Tilbage til booking
+          {t.payment.backToBooking}
         </Button>
       </div>
     );
@@ -93,10 +97,10 @@ export function PaymentConfirmation({ sessionId }: { sessionId: string }) {
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-sand bg-white p-8 text-center md:p-12">
         <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
-          Bekræfter betaling...
+          {t.payment.confirming}
         </h1>
         <p className="mt-4 text-ink/60">
-          Vi venter på bekræftelse. Luk ikke siden.
+          {t.payment.waiting}
         </p>
       </div>
     );
@@ -106,16 +110,15 @@ export function PaymentConfirmation({ sessionId }: { sessionId: string }) {
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-sand bg-white p-8 text-center md:p-12">
         <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
-          Betalingen gik ikke igennem
+          {t.payment.failedTitle}
         </h1>
         <p className="mt-4 text-ink/60">
-          Der blev ikke trukket penge, og intet er markeret som betalt. Prøv igen, eller skriv til
-          mig.
+          {t.payment.failedBody}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button href="/booking">Prøv igen</Button>
+          <Button href="/booking">{t.payment.tryAgain}</Button>
           <Button href="/" variant="ghost">
-            Til forsiden
+            {t.booking.backHome}
           </Button>
         </div>
       </div>
@@ -123,35 +126,45 @@ export function PaymentConfirmation({ sessionId }: { sessionId: string }) {
   }
 
   const hasClipCard = Boolean(data.totalSessions != null && data.totalSessions > 1);
-  const nextStep = paymentSuccessNextStep({
-    productId: data.productId,
-    hasClipCard,
-    hasTimeslot: Boolean(data.date && data.time),
-  });
+  const nextStep = paymentSuccessNextStep(
+    {
+      productId: data.productId,
+      hasClipCard,
+      hasTimeslot: Boolean(data.date && data.time),
+    },
+    locale
+  );
+  const product = data.productId ? getProduct(data.productId) : undefined;
+  const productName = product ? localizeProduct(product, locale).name : data.productName;
 
   return (
     <div className="mx-auto max-w-xl rounded-2xl border border-sand bg-white p-8 text-center md:p-12">
       <CheckCircle className="mx-auto mb-5 h-12 w-12 text-sage" />
       <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
-        Betalingen er modtaget
+        {t.payment.receivedTitle}
       </h1>
-      <p className="mt-3 text-ink/60">Tak — betalingen er bekræftet.</p>
+      <p className="mt-3 text-ink/60">{t.payment.receivedBody}</p>
       <dl className="mt-8 space-y-3 text-left text-sm">
-        <Row label="Ydelse" value={data.productName} />
-        {data.amountLabel ? <Row label="Pris" value={data.amountLabel} /> : null}
-        <Row label="Status" value={customerOrderStatusLabel(data.status)} />
+        <Row label={t.booking.service} value={productName} />
+        {data.amountLabel ? <Row label={t.booking.price} value={data.amountLabel} /> : null}
+        <Row label={t.payment.status} value={customerOrderStatusLabel(data.status, locale)} />
         {data.date && data.time ? (
           <>
-            <Row label="Dato" value={formatDate(data.date)} />
-            <Row label="Tidspunkt" value={data.time} />
+            <Row label={t.booking.date} value={formatDate(data.date, locale)} />
+            <Row label={t.booking.time} value={data.time} />
           </>
         ) : null}
         {hasClipCard ? (
           <>
-            <Row label="Pakke" value={`${data.totalSessions} træninger`} />
             <Row
-              label="Klip tilbage"
-              value={`${data.remaining ?? data.totalSessions} træninger`}
+              label={t.payment.pack}
+              value={interpolate(t.payment.sessionsCount, { count: data.totalSessions ?? 0 })}
+            />
+            <Row
+              label={t.payment.clipsLeft}
+              value={interpolate(t.payment.sessionsCount, {
+                count: data.remaining ?? data.totalSessions ?? 0,
+              })}
             />
           </>
         ) : null}
@@ -159,11 +172,11 @@ export function PaymentConfirmation({ sessionId }: { sessionId: string }) {
       <p className="mt-6 text-left text-sm text-ink/65">{nextStep}</p>
       {data.accessToken ? (
         <Button href={`/booking?klip=${data.accessToken}`} className="mt-8">
-          Book en træning
+          {t.payment.bookSession}
         </Button>
       ) : (
         <Button href="/" className="mt-8">
-          Til forsiden
+          {t.booking.backHome}
         </Button>
       )}
     </div>
