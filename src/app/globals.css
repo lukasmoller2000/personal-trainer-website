@@ -120,3 +120,13 @@ body {
     background-color: transparent;
   }
 }
+
+body.blueprint-page footer {
+  padding-bottom: 7.5rem;
+}
+
+@media (min-width: 768px) {
+  body.blueprint-page footer {
+    padding-bottom: 0;
+  }
+}

@@ -4,6 +4,7 @@ import { Stats } from "@/components/sections/Stats";
 import { Values } from "@/components/sections/Values";
 import { ForWhom } from "@/components/sections/ForWhom";
 import { Offerings } from "@/components/sections/Offerings";
+import { BlueprintCallout } from "@/components/sections/BlueprintCallout";
 import { HowItWorks } from "@/components/sections/HowItWorks";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { AboutTeaser } from "@/components/sections/AboutTeaser";
@@ -20,6 +21,7 @@ export default function HomePage() {
       <Values />
       <ForWhom />
       <Offerings />
+      <BlueprintCallout />
       <Testimonials />
       <HowItWorks />
       <AboutTeaser />

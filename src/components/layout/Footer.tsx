@@ -14,6 +14,7 @@ const footerLinks = [
   { label: "Om", href: "/om" },
   { label: "FAQ", href: "/faq" },
   { label: "Kontakt", href: "/kontakt" },
+  { label: "Blueprint", href: "/blueprint" },
 ];
 
 const legalLinks = [

@@ -23,6 +23,9 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client", "stripe"],
+  outputFileTracingIncludes: {
+    "/api/blueprint/download": ["./private/blueprint/**/*"],
+  },
   async headers() {
     return [
       {

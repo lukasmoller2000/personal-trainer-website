@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     event: verified.event as StripeWebhookEvent,
     ...createDefaultStripeWebhookDeps((sessionId) =>
       stripe.checkout.sessions.retrieve(sessionId, {
-        expand: ["line_items.data.price"],
+        expand: ["line_items.data.price.product"],
       })
     ),
   });
