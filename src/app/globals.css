@@ -121,6 +121,11 @@ body {
   }
 }
 
+body.links-page {
+  background: #011010;
+  color: #fff;
+}
+
 body.blueprint-page footer {
   padding-bottom: 7.5rem;
 }

@@ -23,6 +23,7 @@ Kopiér `.env.example` til `.env.local` og udfyld nøglerne nedenfor, når du vi
 - `/kontakt` — Kontakt
 - `/blueprint` — English sales page for the $19 USD 12-Week Hypertrophy Blueprint
 - `/blueprint/success` — Verified instant download after Stripe Checkout
+- `/links` — Mobile-first link-in-bio page for TikTok, Instagram, and YouTube
 - `/en` — English version of the site (also `/en/ydelser`, `/en/booking`, …)
 - `/?lang=en` — redirects to `/en`
 - `/admin` — Kun hvis `ADMIN_PASSWORD` er sat (ellers 404)
