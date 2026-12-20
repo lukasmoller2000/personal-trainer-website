@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +12,9 @@ function prefersReducedMotion() {
 }
 
 export function ScrollToTop() {
+  const pathname = usePathname();
   const [visible, setVisible] = useState(false);
+  const raiseForBlueprint = pathname === "/blueprint";
 
   useEffect(() => {
     const onScroll = () => {
@@ -39,7 +42,10 @@ export function ScrollToTop() {
       onClick={handleClick}
       className={cn(
         "fixed z-40 flex h-11 w-11 items-center justify-center rounded-full md:h-12 md:w-12",
-        "right-[max(1.25rem,env(safe-area-inset-right))] bottom-[max(1.25rem,env(safe-area-inset-bottom))]",
+        "right-[max(1.25rem,env(safe-area-inset-right))]",
+        raiseForBlueprint
+          ? "bottom-[max(8.75rem,calc(env(safe-area-inset-bottom)+8.25rem))] md:bottom-[max(1.25rem,env(safe-area-inset-bottom))]"
+          : "bottom-[max(1.25rem,env(safe-area-inset-bottom))]",
         "border border-sage/30 bg-forest text-sage shadow-soft",
         "transition-[opacity,box-shadow,background-color] duration-200",
         "hover:bg-[color-mix(in_srgb,var(--color-forest)_82%,white)]",

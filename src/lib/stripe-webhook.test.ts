@@ -75,7 +75,8 @@ async function runWebhook(input: {
   failPending?: ProcessVerifiedStripeEventInput["failPendingOrder"];
   retrieveSession?: ProcessVerifiedStripeEventInput["retrieveSession"];
   findOrder?: ProcessVerifiedStripeEventInput["findOrder"];
-  notifyFailedPayment?: ProcessVerifiedStripeEventInput["notifyFailedPayment"];
+    notifyFailedPayment?: ProcessVerifiedStripeEventInput["notifyFailedPayment"];
+    fulfillBlueprint?: ProcessVerifiedStripeEventInput["fulfillBlueprint"];
 }) {
   const ledger = input.ledger ?? createMemoryStripeEventLedger();
   const fulfillments: string[] = [];
@@ -97,6 +98,8 @@ async function runWebhook(input: {
       (async (order) => {
         failedPayments.push(order.id);
       }),
+    fulfillBlueprint:
+      input.fulfillBlueprint ?? (async () => ({ ok: true as const })),
     ledger,
   });
   return { result, fulfillments, failedPayments, ledger };
@@ -359,5 +362,61 @@ describe("failed payment customer mail", () => {
     assert.equal(result.status, 200);
     assert.equal(failedPayments.length, 0);
     assert.equal(fulfillments.length, 0);
+  });
+});
+
+describe("blueprint digital checkout webhook", () => {
+  it("fulfills a paid blueprint session without a PT order", async () => {
+    const event = sessionEvent({
+      id: "evt_blueprint_1",
+      session: {
+        id: "cs_blueprint_1",
+        amount_total: 1900,
+        currency: "usd",
+        metadata: { productId: "hypertrophy-blueprint" },
+      },
+    });
+    const ledger = createMemoryStripeEventLedger();
+    const fulfilled: string[] = [];
+    const first = await runWebhook({
+      event,
+      ledger,
+      fulfillBlueprint: async (session) => {
+        fulfilled.push(session.id);
+        return { ok: true };
+      },
+    });
+    assert.equal(first.result.status, 200);
+    assert.equal(first.result.body.received, true);
+    assert.deepEqual(fulfilled, ["cs_blueprint_1"]);
+    assert.equal(first.fulfillments.length, 0);
+    assert.equal(await ledger.getStatus(event.id), STRIPE_EVENT_PROCESSED);
+
+    const replay = await runWebhook({
+      event,
+      ledger,
+      fulfillBlueprint: async (session) => {
+        fulfilled.push(session.id);
+        return { ok: true };
+      },
+    });
+    assert.equal(replay.result.body.duplicate, true);
+    assert.deepEqual(fulfilled, ["cs_blueprint_1"]);
+  });
+
+  it("does not treat a blueprint session as a missing PT order", async () => {
+    const event = sessionEvent({
+      id: "evt_blueprint_mismatch",
+      session: {
+        metadata: { productId: "hypertrophy-blueprint" },
+      },
+    });
+    const { result, ledger } = await runWebhook({
+      event,
+      fulfillBlueprint: async () => ({ ok: false, reason: "price_mismatch" }),
+    });
+    assert.equal(result.status, 409);
+    assert.equal(result.body.rejected, "price_mismatch");
+    assert.equal(await ledger.getStatus(event.id), STRIPE_EVENT_FAILED);
   });
 });
