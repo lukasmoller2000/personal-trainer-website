@@ -21,6 +21,7 @@ export async function Footer() {
     { label: t.nav.about, href: "/om" },
     { label: t.nav.faq, href: "/faq" },
     { label: t.nav.contact, href: "/kontakt" },
+    { label: t.nav.blueprint, href: "/blueprint" },
   ];
 
   const legalLinks = [

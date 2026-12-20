@@ -62,6 +62,7 @@ describe("seo", () => {
       "https://www.lukasmoller.dk/kontakt",
       "https://www.lukasmoller.dk/vilkaar",
       "https://www.lukasmoller.dk/privatliv",
+      "https://www.lukasmoller.dk/blueprint",
       "https://www.lukasmoller.dk/en",
       "https://www.lukasmoller.dk/en/ydelser",
       "https://www.lukasmoller.dk/en/booking",
@@ -70,6 +71,7 @@ describe("seo", () => {
       "https://www.lukasmoller.dk/en/kontakt",
       "https://www.lukasmoller.dk/en/vilkaar",
       "https://www.lukasmoller.dk/en/privatliv",
+      "https://www.lukasmoller.dk/en/blueprint",
     ]);
     assert.equal(
       urls.some((url) => /\/(admin|api\/|dev\/|booking\/betaling)/.test(url)),
@@ -85,5 +87,6 @@ describe("seo", () => {
     assert.ok(disallow.includes("/api/"));
     assert.ok(disallow.includes("/admin"));
     assert.ok(disallow.includes("/booking/betaling"));
+    assert.ok(disallow.includes("/blueprint/success"));
   });
 });

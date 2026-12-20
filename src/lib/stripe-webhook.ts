@@ -15,6 +15,11 @@ import {
   isStripeEventProcessed,
   releaseStripeEvent,
 } from "@/lib/clip-cards";
+import {
+  isBlueprintCheckoutSession,
+  type BlueprintCheckoutSession,
+} from "@/lib/blueprint";
+import { fulfillPaidBlueprintSession } from "@/lib/blueprint-fulfillment";
 import { getPrisma } from "@/lib/db";
 import { isValidEmail, trySendCustomerEmail } from "@/lib/mail";
 import { failPendingOrder, fulfillPaidOrder } from "@/lib/orders";
@@ -48,9 +53,17 @@ export type StripeWebhookSession = {
   payment_intent?: string | { id?: string } | null;
   metadata?: Record<string, string> | null;
   client_reference_id?: string | null;
+  customer_email?: string | null;
+  customer_details?: { email?: string | null; name?: string | null } | null;
   line_items?: {
     data?: Array<{
-      price?: string | { id?: string } | null;
+      price?:
+        | string
+        | {
+            id?: string;
+            product?: string | { id?: string } | null;
+          }
+        | null;
     }>;
   } | null;
 };
@@ -103,10 +116,14 @@ export type ProcessVerifiedStripeEventInput = {
     stripeCheckoutSessionId?: string | null
   ) => Promise<unknown>;
   notifyFailedPayment?: (order: StripeWebhookOrder) => Promise<void>;
+  fulfillBlueprint?: (
+    session: BlueprintCheckoutSession
+  ) => Promise<{ ok: boolean; reason?: string }>;
   ledger: StripeEventLedger;
 };
 
 const CHECKOUT_COMPLETED = "checkout.session.completed";
+const CHECKOUT_ASYNC_SUCCEEDED = "checkout.session.async_payment_succeeded";
 const CHECKOUT_EXPIRED = "checkout.session.expired";
 const CHECKOUT_ASYNC_FAILED = "checkout.session.async_payment_failed";
 const PAYMENT_INTENT_FAILED = "payment_intent.payment_failed";
@@ -184,6 +201,7 @@ export function createDefaultStripeWebhookDeps(retrieveSession: ProcessVerifiedS
     fulfillPaidOrder,
     failPendingOrder,
     notifyFailedPayment: sendFailedPaymentCustomerEmail,
+    fulfillBlueprint: fulfillPaidBlueprintSession,
     ledger: createPrismaStripeEventLedger(),
   };
 }
@@ -250,7 +268,7 @@ export async function processVerifiedStripeEvent(
     return duplicateResult();
   }
 
-  if (event.type === CHECKOUT_COMPLETED) {
+  if (event.type === CHECKOUT_COMPLETED || event.type === CHECKOUT_ASYNC_SUCCEEDED) {
     return processCheckoutCompleted(input);
   }
 
@@ -268,6 +286,10 @@ export async function processVerifiedStripeEvent(
 async function processCheckoutCompleted(input: ProcessVerifiedStripeEventInput) {
   const { event, ledger } = input;
   const session = event.data.object;
+  if (isBlueprintCheckoutSession(session)) {
+    return processBlueprintCheckout(input);
+  }
+
   const orderId = orderIdFromStripeSession(session);
   if (!orderId) {
     console.error("Stripe session uden orderId");
@@ -329,6 +351,50 @@ async function processCheckoutCompleted(input: ProcessVerifiedStripeEventInput) 
   } catch (error) {
     console.error("Webhook-behandling fejlede", event.id, error instanceof Error ? error.name : "unknown");
     return failEvent(ledger, event, "fulfillment_failed");
+  }
+
+  const claimed = await ledger.markProcessed(event.id, event.type);
+  if (claimed === "duplicate") return duplicateResult();
+  return { status: 200, body: { received: true } };
+}
+
+async function processBlueprintCheckout(input: ProcessVerifiedStripeEventInput) {
+  const { event, ledger } = input;
+  const session = event.data.object;
+
+  let fullSession: StripeWebhookSession;
+  try {
+    fullSession = await input.retrieveSession(session.id);
+  } catch (error) {
+    console.error(
+      "Webhook-behandling fejlede",
+      event.id,
+      error instanceof Error ? error.name : "unknown"
+    );
+    return failEvent(ledger, event, "session_lookup_failed");
+  }
+
+  if (fullSession.payment_status !== "paid") {
+    const claimed = await ledger.markProcessed(event.id, event.type);
+    if (claimed === "duplicate") return duplicateResult();
+    return { status: 200, body: { received: true, ignored: true } };
+  }
+
+  const fulfill = input.fulfillBlueprint ?? fulfillPaidBlueprintSession;
+  try {
+    const fulfilled = await fulfill(fullSession);
+    if (!fulfilled.ok) {
+      console.error("Blueprint-betaling matchede ikke produktet", fulfilled.reason);
+      await ledger.markFailed(event.id, fulfilled.reason ?? "blueprint_mismatch");
+      return rejectedResult(fulfilled.reason ?? "blueprint_mismatch");
+    }
+  } catch (error) {
+    console.error(
+      "Webhook-behandling fejlede",
+      event.id,
+      error instanceof Error ? error.name : "unknown"
+    );
+    return failEvent(ledger, event, "blueprint_fulfillment_failed");
   }
 
   const claimed = await ledger.markProcessed(event.id, event.type);

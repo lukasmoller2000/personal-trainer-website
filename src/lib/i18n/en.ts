@@ -33,6 +33,7 @@ export const en: Dictionary = {
     about: "About",
     faq: "FAQ",
     contact: "Contact",
+    blueprint: "Blueprint",
     bookNow: "Book now",
     openMenu: "Open menu",
     closeMenu: "Close menu",
@@ -161,6 +162,12 @@ export const en: Dictionary = {
     title: "What people come for",
     before: "before",
     after: "after",
+  },
+  blueprintCallout: {
+    eyebrow: "Digital programme · $19 USD",
+    title: "12-Week Hypertrophy Blueprint",
+    body: "A 12-week hypertrophy system with a PDF guide and Excel/Google Sheets tracker. For you if you train on your own and want a clear plan.",
+    cta: "View blueprint",
   },
   aboutTeaser: {
     eyebrow: "About the coach",

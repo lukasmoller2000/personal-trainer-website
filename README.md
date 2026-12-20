@@ -21,6 +21,8 @@ Kopiér `.env.example` til `.env.local` og udfyld nøglerne nedenfor, når du vi
 - `/om` — Om træneren
 - `/faq` — Spørgsmål
 - `/kontakt` — Kontakt
+- `/blueprint` — English sales page for the $19 USD 12-Week Hypertrophy Blueprint
+- `/blueprint/success` — Verified instant download after Stripe Checkout
 - `/en` — English version of the site (also `/en/ydelser`, `/en/booking`, …)
 - `/?lang=en` — redirects to `/en`
 - `/admin` — Kun hvis `ADMIN_PASSWORD` er sat (ellers 404)
@@ -53,6 +55,7 @@ Alle navne står i `.env.example`.
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Nej | Mode-validering. Hosted Checkout behøver den ikke i browseren |
 | `STRIPE_WEBHOOK_SECRET` | Ja til webhook | Webhook-signatur |
 | `STRIPE_PRICE_PT_SINGLE` / `STRIPE_PRICE_PT_5_CLIP` | Nej | Stripe Price IDs. Server-pris er 450 kr. (45.000 øre) / 1.900 kr. (190.000 øre). VFG: 350 kr. / 1.600 kr. Price-objektets `unit_amount` skal matche, ellers afviser webhook betalingen. |
+| `STRIPE_PRICE_HYPERTROPHY_BLUEPRINT` | Ja til `/blueprint` checkout i test. Live falder tilbage til `price_1UosG9ABNXfHu3onCg29FaYW` | $19 USD one-time Price ID for the Hypertrophy Blueprint. Product: `prod_VqZOphrONjUdQE`. |
 | `ADMIN_PASSWORD` | Nej | `/admin`. Min. 8 tegn. Uden kode: 404 |
 | `COMPANY_CVR` / `COMPANY_ADDRESS` | Nej | Vises kun hvis udfyldt |
 | `VAT_REGISTERED` | Nej | Default `false` — ingen moms på prisen |
@@ -67,6 +70,7 @@ Vercel → Project → **Settings** → **Environment Variables**. Sæt mindst P
 2. **`NEXT_PUBLIC_SITE_URL`** — Dit rigtige public URL, fx `https://lukasmoller.dk`.
 3. **`DATABASE_URL`** — Neon eller Vercel Postgres. Upoolet string med `sslmode=require`. Påkrævet til Stripe/klippekort.
 4. Stripe-nøgler til live Checkout. PT betales efter bekræftelse; 5-klip kan betales via Stripe. Online Coaching er stadig forespørgsel.
+5. **`STRIPE_PRICE_HYPERTROPHY_BLUEPRINT`** — Production: `price_1UosG9ABNXfHu3onCg29FaYW`. Live mode can fall back to that ID if the env is empty. Preview/test needs a test-mode Price ID.
 
 Efter nye env vars: redeploy. Prisma-klienten genereres i `postinstall` og i `npm run build`.
 

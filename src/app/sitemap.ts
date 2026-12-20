@@ -12,6 +12,7 @@ const SITEMAP_PATHS = [
   "/kontakt",
   "/vilkaar",
   "/privatliv",
+  "/blueprint",
 ] as const;
 
 function sitemapUrl(path: string) {

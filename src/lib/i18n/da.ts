@@ -31,6 +31,7 @@ export const da = {
     about: "Om",
     faq: "FAQ",
     contact: "Kontakt",
+    blueprint: "Blueprint",
     bookNow: "Book nu",
     openMenu: "Åbn menu",
     closeMenu: "Luk menu",
@@ -158,6 +159,12 @@ export const da = {
     title: "Det, folk kommer for",
     before: "før",
     after: "efter",
+  },
+  blueprintCallout: {
+    eyebrow: "Digitalt program · $19 USD",
+    title: "12-Week Hypertrophy Blueprint",
+    body: "Engelsk 12-ugers hypertrophy-system med PDF-guide og Excel/Google Sheets-tracker. Til dig, der træner selv og vil have en klar plan.",
+    cta: "Se blueprint",
   },
   aboutTeaser: {
     eyebrow: "Om træneren",

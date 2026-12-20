@@ -22,7 +22,7 @@ export function getClientKey(request: NextRequest) {
   return ip;
 }
 
-export function rateLimit(key: string) {
+export function rateLimit(key: string, maxRequests = MAX_REQUESTS) {
   const now = Date.now();
   prune(now);
 
@@ -32,7 +32,7 @@ export function rateLimit(key: string) {
     return { ok: true as const, retryAfterSec: 0 };
   }
 
-  if (existing.count >= MAX_REQUESTS) {
+  if (existing.count >= maxRequests) {
     return {
       ok: false as const,
       retryAfterSec: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
