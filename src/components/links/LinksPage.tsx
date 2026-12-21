@@ -133,14 +133,16 @@ export function LinksPage() {
         <header className="flex flex-col items-center pt-2 text-center">
           <div className="relative">
             <div className="absolute -inset-1 rounded-full bg-gradient-to-br from-sage/70 via-[#e4c56a]/50 to-sage/20" />
-            <Image
-              src="/images/lukas-portrait.png"
-              alt="Lukas Møller"
-              width={96}
-              height={96}
-              priority
-              className="relative h-[5.25rem] w-[5.25rem] rounded-full object-cover object-[center_12%] ring-2 ring-ink"
-            />
+            <div className="relative h-[5.25rem] w-[5.25rem] overflow-hidden rounded-full ring-2 ring-ink">
+              <Image
+                src="/images/tiktok-avatar.jpg"
+                alt="Lukas Møller"
+                fill
+                priority
+                sizes="84px"
+                className="origin-top scale-[1.35] object-cover object-top"
+              />
+            </div>
           </div>
           <h1 className="font-display mt-3.5 text-[1.7rem] leading-none font-extrabold tracking-tight italic">
             Lukas Møller
