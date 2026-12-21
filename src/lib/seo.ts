@@ -3,6 +3,7 @@ import { getCompanyConfig } from "@/lib/commerce";
 import { siteConfig } from "@/lib/utils";
 import { hreflangLanguages, localizePath, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { ENGLISH_ONLINE_COACHING_PRICE_USD, isEnglishOnlineOnly } from "@/lib/i18n/catalog";
 
 export function pageSeo(path: string, meta: Metadata = {}, locale: Locale = "da"): Metadata {
   const title = typeof meta.title === "string" ? meta.title : undefined;
@@ -60,6 +61,55 @@ export function siteJsonLd(siteUrl: string, locale: Locale = "da") {
         addressCountry: "DK",
       }
     : undefined;
+
+  if (isEnglishOnlineOnly(locale)) {
+    return {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": personId,
+          name: siteConfig.trainer,
+          jobTitle: t.role,
+          url: siteUrl,
+          image,
+          email: siteConfig.links.email,
+          telephone: siteConfig.links.phone,
+          sameAs,
+        },
+        {
+          "@type": "ProfessionalService",
+          "@id": businessId,
+          name: siteConfig.name,
+          description: t.meta.description,
+          url: siteUrl,
+          image,
+          logo,
+          email: siteConfig.links.email,
+          telephone: siteConfig.links.phone,
+          ...(legalAddress ? { address: legalAddress } : {}),
+          areaServed: "Worldwide",
+          founder: { "@id": personId },
+          sameAs,
+          makesOffer: [{ "@type": "Offer", itemOffered: { "@id": coachingId } }],
+        },
+        {
+          "@type": "Service",
+          "@id": coachingId,
+          name: t.products.online.name,
+          serviceType: "Online coaching",
+          description: t.products.online.description,
+          provider: { "@id": personId },
+          areaServed: "Worldwide",
+          offers: {
+            "@type": "Offer",
+            price: String(ENGLISH_ONLINE_COACHING_PRICE_USD),
+            priceCurrency: "USD",
+          },
+        },
+      ],
+    };
+  }
 
   return {
     "@context": "https://schema.org",

@@ -51,6 +51,25 @@ describe("seo", () => {
     assert.equal(json.includes("CVR"), false);
   });
 
+  it("builds English JSON-LD for worldwide online coaching in USD", () => {
+    const data = siteJsonLd("https://lukasmoller.com", "en");
+    const json = JSON.stringify(data);
+    const types = data["@graph"].map((node) => node["@type"]);
+
+    assert.ok(types.includes("Person"));
+    assert.ok(types.includes("ProfessionalService"));
+    assert.ok(types.includes("Service"));
+    assert.equal(types.includes("LocalBusiness"), false);
+    assert.equal(types.includes("HealthClub"), false);
+    assert.equal(json.includes("DKK"), false);
+    assert.equal(json.includes("Viborg Fitness Gym"), false);
+    assert.equal(json.includes("450"), false);
+    assert.equal(json.includes("799"), false);
+    assert.ok(json.includes("\"price\":\"149\""));
+    assert.ok(json.includes("USD"));
+    assert.ok(json.includes("Worldwide"));
+  });
+
   it("lists only public www canonical pages in the sitemap", () => {
     const urls = sitemap().map((entry) => entry.url);
     assert.deepEqual(urls, [

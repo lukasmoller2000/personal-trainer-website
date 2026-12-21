@@ -6,7 +6,8 @@ import { HowItWorks } from "@/components/sections/HowItWorks";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { ProductPrice } from "@/components/sections/ProductPrice";
 import { LocaleLink } from "@/components/i18n/LocaleLink";
-import { products, trackEventForProduct } from "@/lib/products";
+import { trackEventForProduct } from "@/lib/products";
+import { catalogForLocale } from "@/lib/i18n/catalog";
 import { cn } from "@/lib/utils";
 import { pageSeo } from "@/lib/seo";
 import { getRequestLocale } from "@/lib/i18n/locale";
@@ -39,7 +40,7 @@ export default async function ServicesPage() {
 
       <section className="section-padding">
         <div className="container-custom space-y-5">
-          {products.map((raw) => {
+          {catalogForLocale(locale).map((raw) => {
             const product = localizeProduct(raw, locale);
             return (
             <article

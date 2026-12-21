@@ -32,7 +32,7 @@ import { useI18n } from "@/components/i18n/LocaleProvider";
 import { LocaleLink } from "@/components/i18n/LocaleLink";
 import { interpolate, localizeProduct } from "@/lib/i18n/dictionaries";
 import { localeHeaders, localizeClientError } from "@/lib/i18n/client-fetch";
-import { products as catalogProducts } from "@/lib/products";
+import { catalogForLocale, isEnglishOnlineOnly } from "@/lib/i18n/catalog";
 
 type FormState = {
   name: string;
@@ -94,9 +94,15 @@ export function BookingWizard({
   collectBirthYear?: boolean;
 }) {
   const { locale, t } = useI18n();
-  const rawInitial = initialProductId ? getProduct(initialProductId) : undefined;
+  const onlineOnly = isEnglishOnlineOnly(locale);
+  const visibleCatalog = catalogForLocale(locale);
+  const requestedProduct = initialProductId ? getProduct(initialProductId) : undefined;
+  const rawInitial =
+    onlineOnly && requestedProduct?.id !== "online"
+      ? getProduct("online")
+      : requestedProduct ?? (onlineOnly ? getProduct("online") : undefined);
   const initialProduct = rawInitial ? localizeProduct(rawInitial, locale) : undefined;
-  const localizedProducts = catalogProducts.map((item) => localizeProduct(item, locale));
+  const localizedProducts = visibleCatalog.map((item) => localizeProduct(item, locale));
   const stepCopy: Record<StepId, string> = t.booking.steps;
   const healthHint = locale === "en" ? t.health.fieldHint : HEALTH_CONSENT.fieldHint;
   const [product, setProduct] = useState<Product | undefined>(initialProduct);
@@ -459,15 +465,17 @@ export function BookingWizard({
                     </button>
                   );
                 })}
-                <ClipLookup
-                  email={clipLookupEmail}
-                  onEmail={setClipLookupEmail}
-                  onSubmit={() => void lookupClip()}
-                  done={clipLookupDone}
-                  error={error}
-                  honeypot={form.website}
-                  onHoneypot={(value) => setForm((prev) => ({ ...prev, website: value }))}
-                />
+                {onlineOnly ? null : (
+                  <ClipLookup
+                    email={clipLookupEmail}
+                    onEmail={setClipLookupEmail}
+                    onSubmit={() => void lookupClip()}
+                    done={clipLookupDone}
+                    error={error}
+                    honeypot={form.website}
+                    onHoneypot={(value) => setForm((prev) => ({ ...prev, website: value }))}
+                  />
+                )}
               </div>
             )}
 
@@ -731,9 +739,11 @@ export function BookingWizard({
                   )}
                   <LegalLinks />
                   <div className="flex flex-wrap gap-3">
-                    <Button variant="ghost" type="button" onClick={() => setStep(step - 1)}>
-                      <ArrowLeft className="h-4 w-4" /> {t.booking.back}
-                    </Button>
+                    {onlineOnly && !clipMode ? null : (
+                      <Button variant="ghost" type="button" onClick={() => setStep(step - 1)}>
+                        <ArrowLeft className="h-4 w-4" /> {t.booking.back}
+                      </Button>
+                    )}
                     <Button type="submit" disabled={submitting}>
                       <Check className="h-4 w-4" />
                       {submitting

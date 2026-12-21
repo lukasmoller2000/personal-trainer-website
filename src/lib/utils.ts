@@ -103,7 +103,11 @@ export function socialInstagramHref(personal = true) {
 export function formatPrice(amount?: number, locale: "da" | "en" = "da") {
   if (amount == null) return null;
   if (locale === "en") {
-    return `${new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }).format(amount)} DKK`;
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    }).format(amount);
   }
   return new Intl.NumberFormat("da-DK", {
     style: "currency",

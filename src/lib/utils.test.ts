@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
-import { getSiteUrl } from "./utils";
+import { formatPrice, getSiteUrl } from "./utils";
 
 const KEYS = [
   "APP_URL",
@@ -78,6 +78,13 @@ describe("getSiteUrl", () => {
       NODE_ENV: "production",
     });
     assert.equal(getSiteUrl(), "https://www.lukasmoller.dk");
+  });
+
+  it("formats Danish prices in DKK and English prices in USD", () => {
+    assert.match(formatPrice(450, "da") ?? "", /450/);
+    assert.match(formatPrice(450, "da") ?? "", /kr/);
+    assert.equal(formatPrice(149, "en"), "$149");
+    assert.doesNotMatch(formatPrice(149, "en") ?? "", /DKK/);
   });
 
   it("falls back to localhost:3000 in development when unset", () => {

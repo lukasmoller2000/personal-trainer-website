@@ -13,6 +13,7 @@ export async function Footer() {
   const locale = await getRequestLocale();
   const t = getDictionary(locale);
   const company = getCompanyConfig();
+  const onlineOnly = locale === "en";
 
   const footerLinks = [
     { label: t.nav.home, href: "/" },
@@ -105,33 +106,37 @@ export async function Footer() {
                 </a>
               </li>
             </ul>
-            <div className="mt-5">
-              <GymLogo size={40} />
-              <p className="mt-3">
+            {onlineOnly ? (
+              <p className="mt-5 text-sm leading-relaxed text-cream/55">{t.hours}</p>
+            ) : (
+              <div className="mt-5">
+                <GymLogo size={40} />
+                <p className="mt-3">
+                  <a
+                    href={siteConfig.gymUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-cream/70 hover:text-sage"
+                  >
+                    {siteConfig.venue}
+                  </a>
+                </p>
+                <p className="mt-1 text-cream/70">
+                  {t.common.trainingVenue}: {siteConfig.address}
+                </p>
+                <p className="mt-1 text-cream/55">
+                  {t.common.open} {t.hours}
+                </p>
                 <a
-                  href={siteConfig.gymUrl}
+                  href={siteConfig.links.instagram}
                   target="_blank"
-                  rel="noreferrer"
-                  className="text-cream/70 hover:text-sage"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block text-cream/55 hover:text-sage"
                 >
-                  {siteConfig.venue}
+                  {t.footer.instagramGym}
                 </a>
-              </p>
-              <p className="mt-1 text-cream/70">
-                {t.common.trainingVenue}: {siteConfig.address}
-              </p>
-              <p className="mt-1 text-cream/55">
-                {t.common.open} {t.hours}
-              </p>
-              <a
-                href={siteConfig.links.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-block text-cream/55 hover:text-sage"
-              >
-                {t.footer.instagramGym}
-              </a>
-            </div>
+              </div>
+            )}
           </div>
 
           <div className="min-w-0">
@@ -142,17 +147,21 @@ export async function Footer() {
               {t.footer.bookBody}
             </p>
             <Button
-              href="/booking?produkt=session"
-              trackEvent="pt_cta_clicked"
+              href={onlineOnly ? "/booking?produkt=online" : "/booking?produkt=session"}
+              trackEvent={onlineOnly ? "coaching_cta_clicked" : "pt_cta_clicked"}
               className="whitespace-nowrap"
             >
               {t.footer.bookPt}
             </Button>
             <p className="mt-4 text-sm text-cream/55">
-              <LocaleLink href="/booking?produkt=online" className="hover:text-cream">
-                {t.footer.online}
-              </LocaleLink>
-              {" · "}
+              {onlineOnly ? null : (
+                <>
+                  <LocaleLink href="/booking?produkt=online" className="hover:text-cream">
+                    {t.footer.online}
+                  </LocaleLink>
+                  {" · "}
+                </>
+              )}
               <LocaleLink href="/kontakt" className="hover:text-cream">
                 {t.footer.talk}
               </LocaleLink>

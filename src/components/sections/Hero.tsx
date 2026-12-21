@@ -22,7 +22,8 @@ const HERO_LOGO = {
 
 export function Hero() {
   const reduceMotion = useReducedMotion();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const onlineOnly = locale === "en";
 
   return (
     <section className="relative overflow-hidden bg-ink text-white">
@@ -66,16 +67,24 @@ export function Hero() {
             variants={fadeUp}
             className="mt-10 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg md:mt-12 md:text-xl md:leading-relaxed"
           >
-            {t.hero.bodyBeforeGym}{" "}
-            <a
-              href={siteConfig.gymUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="font-medium text-sage transition-colors hover:text-moss"
-            >
-              {siteConfig.venue}
-            </a>{" "}
-            {t.hero.bodyAfterGym}
+            {onlineOnly ? (
+              <>
+                {t.hero.bodyBeforeGym} {t.hero.bodyAfterGym}
+              </>
+            ) : (
+              <>
+                {t.hero.bodyBeforeGym}{" "}
+                <a
+                  href={siteConfig.gymUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-sage transition-colors hover:text-moss"
+                >
+                  {siteConfig.venue}
+                </a>{" "}
+                {t.hero.bodyAfterGym}
+              </>
+            )}
           </motion.p>
 
           <motion.div
@@ -83,9 +92,9 @@ export function Hero() {
             className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-12"
           >
             <Button
-              href="/booking?produkt=session"
+              href={onlineOnly ? "/booking?produkt=online" : "/booking?produkt=session"}
               size="lg"
-              trackEvent="pt_cta_clicked"
+              trackEvent={onlineOnly ? "coaching_cta_clicked" : "pt_cta_clicked"}
               className="group min-h-12 px-7 text-[13px] font-semibold tracking-[0.14em] uppercase"
             >
               {t.hero.bookPt}

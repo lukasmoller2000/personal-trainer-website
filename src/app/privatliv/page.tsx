@@ -89,12 +89,14 @@ export default async function PrivacyPage() {
             <p>{privacy.payment}</p>
           </section>
 
-          <section>
-            <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              {t.legalPages.membership}
-            </h2>
-            <p>{privacy.membership}</p>
-          </section>
+          {locale === "en" ? null : (
+            <section>
+              <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
+                {t.legalPages.membership}
+              </h2>
+              <p>{privacy.membership}</p>
+            </section>
+          )}
 
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">

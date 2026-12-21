@@ -9,15 +9,16 @@ export const CONTACT_WHATSAPP_MESSAGE =
   "Hej Lukas, jeg vil gerne høre mere om personlig træning.";
 
 export function ContactActions({ inverted = true }: { inverted?: boolean }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const onlineOnly = locale === "en";
 
   return (
     <div>
       <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap">
         <Button
-          href="/booking?produkt=session"
+          href={onlineOnly ? "/booking?produkt=online" : "/booking?produkt=session"}
           size="lg"
-          trackEvent="pt_cta_clicked"
+          trackEvent={onlineOnly ? "coaching_cta_clicked" : "pt_cta_clicked"}
           className="w-full uppercase tracking-[0.14em] sm:w-auto"
         >
           {t.contactPage.bookPt}

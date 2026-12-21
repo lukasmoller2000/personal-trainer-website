@@ -3,6 +3,7 @@ import { da, type Dictionary } from "@/lib/i18n/da";
 export type { Dictionary };
 import { en } from "@/lib/i18n/en";
 import type { Locale } from "@/lib/i18n/config";
+import { ENGLISH_ONLINE_COACHING_PRICE_USD } from "@/lib/i18n/catalog";
 import type { Product } from "@/lib/products";
 
 const dictionaries: Record<Locale, Dictionary> = { da, en };
@@ -22,7 +23,7 @@ export function localizeProduct(product: Product, locale: Locale): Product {
   const copy = getDictionary(locale).products[product.id as keyof Dictionary["products"]];
   if (!copy) return product;
 
-  return {
+  const localized: Product = {
     ...product,
     label: copy.label,
     name: copy.name,
@@ -38,6 +39,26 @@ export function localizeProduct(product: Product, locale: Locale): Product {
     badge: "badge" in copy ? copy.badge : product.badge,
     cta: copy.cta,
     perks: copy.perks,
+  };
+
+  if (product.id === "online") {
+    return {
+      ...localized,
+      price: ENGLISH_ONLINE_COACHING_PRICE_USD,
+      memberPrice: undefined,
+      memberPriceLabel: undefined,
+      memberPriceNote: undefined,
+      memberNote: undefined,
+    };
+  }
+
+  return {
+    ...localized,
+    memberPrice: undefined,
+    memberPriceLabel: undefined,
+    memberPriceNote: undefined,
+    memberNote: undefined,
+    badge: undefined,
   };
 }
 

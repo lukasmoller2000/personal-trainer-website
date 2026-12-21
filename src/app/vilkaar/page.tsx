@@ -69,12 +69,14 @@ export default async function TermsPage() {
               <br />
               {t.common.phone}: {terms.phone}
             </p>
-            <p className="mt-3">
-              {interpolate(t.legalPages.venueNote, {
-                venue: terms.trainingVenue,
-                address: terms.trainingAddress,
-              })}
-            </p>
+            {locale === "en" ? null : (
+              <p className="mt-3">
+                {interpolate(t.legalPages.venueNote, {
+                  venue: terms.trainingVenue,
+                  address: terms.trainingAddress,
+                })}
+              </p>
+            )}
           </section>
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
@@ -87,7 +89,7 @@ export default async function TermsPage() {
               {t.legalPages.prices}
             </h2>
             <p>{terms.prices}</p>
-            <p className="mt-3">{terms.memberPrice}</p>
+            {locale === "en" ? null : <p className="mt-3">{terms.memberPrice}</p>}
             <p className="mt-3">{terms.payment}</p>
           </section>
           <section>
@@ -103,19 +105,23 @@ export default async function TermsPage() {
             <p>{terms.cancellation}</p>
             <p className="mt-3">{terms.lateCancel}</p>
           </section>
-          <section>
-            <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              {t.legalPages.noShow}
-            </h2>
-            <p>{terms.noShow}</p>
-          </section>
-          <section>
-            <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
-              {t.legalPages.clip}
-            </h2>
-            <p>{terms.clipCard}</p>
-            <p className="mt-3">{terms.clipExpiry}</p>
-          </section>
+          {locale === "en" ? null : (
+            <>
+              <section>
+                <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
+                  {t.legalPages.noShow}
+                </h2>
+                <p>{terms.noShow}</p>
+              </section>
+              <section>
+                <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
+                  {t.legalPages.clip}
+                </h2>
+                <p>{terms.clipCard}</p>
+                <p className="mt-3">{terms.clipExpiry}</p>
+              </section>
+            </>
+          )}
           <section>
             <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink">
               {t.legalPages.refund}

@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/sections/ProductCard";
 import { programProducts, sessionProducts } from "@/lib/products";
 import { getRequestLocale } from "@/lib/i18n/locale";
 import { getDictionary, localizeProduct } from "@/lib/i18n/dictionaries";
+import { isEnglishOnlineOnly } from "@/lib/i18n/catalog";
 
 export async function Offerings() {
   const locale = await getRequestLocale();
@@ -19,12 +20,14 @@ export async function Offerings() {
           description={t.offerings.description}
         />
 
-        <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2">
-          {sessionProducts().map((product) => (
-            <ProductCard key={product.id} product={localizeProduct(product, locale)} />
-          ))}
-        </div>
-        <div className="mt-5 grid grid-cols-1 items-stretch gap-5">
+        {isEnglishOnlineOnly(locale) ? null : (
+          <div className="grid grid-cols-1 items-stretch gap-5 md:grid-cols-2">
+            {sessionProducts().map((product) => (
+              <ProductCard key={product.id} product={localizeProduct(product, locale)} />
+            ))}
+          </div>
+        )}
+        <div className={isEnglishOnlineOnly(locale) ? "grid grid-cols-1 items-stretch gap-5" : "mt-5 grid grid-cols-1 items-stretch gap-5"}>
           {programProducts().map((product) => (
             <ProductCard key={product.id} product={localizeProduct(product, locale)} />
           ))}
