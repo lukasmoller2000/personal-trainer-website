@@ -13,9 +13,9 @@ export const metadata: Metadata = pageSeo("/blueprint", {
     images: [
       {
         url: "/images/blueprint-cover.png",
-        width: 720,
-        height: 960,
-        alt: "12-Week Hypertrophy Blueprint cover",
+        width: 1020,
+        height: 1320,
+        alt: "12-Week Push / Pull / Legs cover",
       },
     ],
   },

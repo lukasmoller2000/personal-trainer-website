@@ -4,8 +4,8 @@ import { BlueprintSuccess } from "@/components/blueprint/BlueprintSuccess";
 import { pageSeo } from "@/lib/seo";
 
 export const metadata: Metadata = pageSeo("/blueprint/success", {
-  title: "Your Hypertrophy Blueprint download",
-  description: "Download your 12-Week Hypertrophy Blueprint and training tracker.",
+  title: "Your Push / Pull / Legs download",
+  description: "Download your 12-Week Push / Pull / Legs guide and training tracker.",
   robots: { index: false, follow: false },
 });
 

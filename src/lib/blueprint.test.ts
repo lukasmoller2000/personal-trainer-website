@@ -149,10 +149,11 @@ describe("blueprint product", () => {
       pdfDownloadUrl: "https://lukasmoller.dk/api/blueprint/download?file=pdf",
       trackerDownloadUrl: "https://lukasmoller.dk/api/blueprint/download?file=tracker",
     });
-    assert.match(mail.subject, /Hypertrophy Blueprint/);
+    assert.match(mail.subject, /Push \/ Pull \/ Legs/);
     assert.match(mail.text, /Hey Alex/);
     assert.match(mail.text, /file=pdf/);
     assert.match(mail.text, /file=tracker/);
-    assert.match(mail.text, /Dashboard & Setup/);
+    assert.match(mail.text, /Start & Overview/);
+    assert.doesNotMatch(mail.text, /RIR|ULPPL|Dashboard & Setup|14-page|32\+/);
   });
 });

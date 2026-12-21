@@ -151,7 +151,7 @@ export function LinksPage() {
             href="/blueprint"
             badge="$19 · INSTANT DOWNLOAD"
             title="12-Week Hypertrophy Blueprint + Tracker"
-            subtitle="14-page training guide + Excel/Google Sheets logbook"
+            subtitle="11-page Push / Pull / Legs guide + Excel/Google Sheets logbook"
           />
           <ActionCard
             href="/en"
