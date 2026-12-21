@@ -96,8 +96,8 @@ export function BlueprintSuccess({ sessionId }: { sessionId: string }) {
         Your blueprint is ready{data.firstName && data.firstName !== "there" ? `, ${data.firstName}` : ""}.
       </h1>
       <p className="mt-4 text-base leading-relaxed text-ink/65">
-        Download both files now. Keep this page — the links stay available after a verified
-        payment.
+        Download the 11-page Push / Pull / Legs guide and the 5-tab tracker now. Keep this page —
+        the links stay available after a verified payment.
         {data.email ? ` A copy of the links is also sent to ${data.email} when email delivery is available.` : ""}
       </p>
       <div className="mt-8 grid gap-3">
@@ -117,9 +117,9 @@ export function BlueprintSuccess({ sessionId }: { sessionId: string }) {
         </a>
       </div>
       <ol className="mt-8 space-y-3 text-sm leading-relaxed text-ink/70">
-        <li>1. Read pages 2–4 of the PDF before Day 1.</li>
-        <li>2. Open {BLUEPRINT_FILES.tracker.filename} and fill in Dashboard & Setup.</li>
-        <li>3. Use pages 11–12 if you need exercise swaps, then start Block 1.</li>
+        <li>1. Read pages 2–3 of the PDF before your first workout.</li>
+        <li>2. Open {BLUEPRINT_FILES.tracker.filename} and fill in Start & Overview.</li>
+        <li>3. Use page 8 if you need exercise swaps, then start Push A, Pull A, or Legs A.</li>
       </ol>
     </div>
   );

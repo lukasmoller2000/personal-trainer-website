@@ -13,43 +13,51 @@ import {
 
 const stats = [
   { value: "12", label: "Structured weeks" },
-  { value: "3", label: "Progressive mesocycles" },
-  { value: "5-day", label: "ULPPL split, 2× frequency" },
-  { value: "32+", label: "Verified exercise swaps" },
+  { value: "6", label: "Workouts, A and B" },
+  { value: "3–6", label: "Days a week, your pick" },
+  { value: "20", label: "Easy exercise swaps" },
 ];
 
 const blocks = [
   {
-    weeks: "Block 1 · Weeks 1–4",
-    title: "Foundation & Volume Accumulation",
-    text: "12–15 sets per muscle, 3 → 2 RIR. Dial in full-ROM execution and baseline working weights.",
+    weeks: "Weeks 1–5",
+    title: "Build momentum",
+    text: "Find your starting weights in week 1, keep the reps clean, and add a rep or a small jump in weight when you earn it.",
   },
   {
-    weeks: "Block 2 · Weeks 5–8",
-    title: "Mechanical Tension & Intensification",
-    text: "Heavier 5–8 rep brackets, Myo-Reps, and Lengthened Partials on the final isolation sets.",
+    weeks: "Week 6 · optional",
+    title: "Lighter recovery week",
+    text: "Feeling beat up? Cut the sets in half and train easy. Feeling good? Keep going. You will not lose muscle from one easy week.",
   },
   {
-    weeks: "Block 3 · Weeks 9–12",
-    title: "Overreaching Peak & Deload",
-    text: "Push safe movements to 1–0 RIR in Weeks 9–11, then a structured Week 12 deload.",
+    weeks: "Weeks 7–12",
+    title: "Chase new PRs",
+    text: "Stay with the same exercises and push for your strongest, cleanest sets of the whole 12 weeks.",
   },
 ];
 
-const week = [
-  { day: "Mon", session: "Upper" },
-  { day: "Tue", session: "Lower" },
-  { day: "Wed", session: "Rest" },
-  { day: "Thu", session: "Push" },
-  { day: "Fri", session: "Pull" },
-  { day: "Sat", session: "Legs" },
-  { day: "Sun", session: "Rest" },
+const schedules = [
+  {
+    title: "3 days / week",
+    label: "Simple and busy-proof",
+    text: "Push A, Pull A, Legs A. Want variety? Run the A workouts one week and the B workouts the next.",
+  },
+  {
+    title: "4–5 days / week",
+    label: "Most popular",
+    text: "Rotate Push → Pull → Legs → Rest, then pick up with the B workouts. Miss a day and you just continue where you left off.",
+  },
+  {
+    title: "6 days / week",
+    label: "Full Push / Pull / Legs",
+    text: "Push A, Pull A, Legs A, then Push B, Pull B, Legs B, then a full rest day. Best if you recover well between sessions.",
+  },
 ];
 
 const quickStart = [
-  "Read pages 2–4 of the PDF: Double Progression, RIR, and the 5-minute ramp-up warm-up.",
-  "Open the tracker in Excel, or upload it to Google Drive and open with Google Sheets. Fill in Dashboard & Setup.",
-  "Check pages 11–12 for exercise swaps, lock in your week, and start Block 1, Day 1.",
+  "Read pages 2–3 of the PDF: how hard sets should feel, the 5-minute warm-up, and simple double progression.",
+  "Open the tracker in Excel, or upload it to Google Drive and open with Google Sheets. Fill in Start & Overview.",
+  "Check page 8 for exercise swaps, pick the schedule that fits your week, and start your first workout.",
 ];
 
 export function BlueprintLanding() {
@@ -65,8 +73,8 @@ export function BlueprintLanding() {
             </p>
             <h1 className="font-display mt-5 text-[2.15rem] font-extrabold italic uppercase leading-[0.92] tracking-tight sm:text-5xl lg:text-[3.15rem]">
               12-Week
-              <span className="mt-2 block text-sage">Hypertrophy</span>
-              <span className="mt-2 block">Blueprint</span>
+              <span className="mt-2 block text-sage">Push Pull</span>
+              <span className="mt-2 block">Legs</span>
             </h1>
             <p className="mt-6 text-base leading-relaxed text-white/70 sm:text-lg">
               {BLUEPRINT_SHORT_DESCRIPTION}
@@ -80,7 +88,7 @@ export function BlueprintLanding() {
             <div className="mt-8">
               <BlueprintCheckoutButton />
               <p className="mt-3 text-sm text-white/50">
-                14-page PDF + 5-tab Excel/Google Sheets tracker. Yours to keep and re-run.
+                11-page PDF + 5-tab Excel/Google Sheets tracker. Yours to keep and re-run.
               </p>
             </div>
           </div>
@@ -90,9 +98,9 @@ export function BlueprintLanding() {
             <div className="relative overflow-hidden rounded-[1.75rem] ring-1 ring-white/10">
               <Image
                 src="/images/blueprint-cover.png"
-                alt="Cover of the 12-Week Hypertrophy Blueprint PDF"
-                width={720}
-                height={960}
+                alt="Cover of the 12-Week Push / Pull / Legs PDF"
+                width={1020}
+                height={1320}
                 priority
                 className="h-auto w-full object-cover"
               />
@@ -121,18 +129,18 @@ export function BlueprintLanding() {
               The problem
             </p>
             <h2 className="font-display mt-4 text-3xl font-extrabold italic tracking-tight text-ink sm:text-4xl">
-              Most lifters spin their wheels for years.
+              Most plans sound smart and still get quit.
             </h2>
           </div>
           <div className="space-y-5 text-base leading-relaxed text-ink/70 md:text-lg">
             <p>
-              They hop programs every two weeks, guess their weights, and never track progressive
-              overload. The physique stays the same because the logbook never moves.
+              Confusing charts, gym jargon, and a new program every two weeks. People guess their
+              weights, skip the logbook, and wonder why nothing changes.
             </p>
             <p>
-              The <strong className="font-semibold text-ink">{BLUEPRINT_TITLE}</strong> gives you
-              the exact structure I use to build lean muscle without fluff or 2-hour junk-volume
-              workouts.
+              The <strong className="font-semibold text-ink">{BLUEPRINT_TITLE}</strong> is the
+              opposite: Push, Pull, Legs, proven exercises, hard working sets, and a simple way to
+              beat last week&apos;s numbers.
             </p>
           </div>
         </div>
@@ -177,7 +185,7 @@ export function BlueprintLanding() {
             12-week roadmap
           </p>
           <h2 className="font-display mt-4 max-w-2xl text-3xl font-extrabold italic tracking-tight text-ink sm:text-4xl">
-            Three mesocycles. One clear progression.
+            Same six workouts. Clear progress over 12 weeks.
           </h2>
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
             {blocks.map((block) => (
@@ -198,27 +206,30 @@ export function BlueprintLanding() {
       <section className="bg-white section-padding">
         <div className="container-custom">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-ink/45">
-            Weekly split
+            Weekly schedule
           </p>
           <h2 className="font-display mt-4 max-w-2xl text-3xl font-extrabold italic tracking-tight text-ink sm:text-4xl">
-            5-day ULPPL, with a 4-day busy-week adaptation.
+            Push / Pull / Legs, on the days you can actually train.
           </h2>
-          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-            {week.map((item) => (
+          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+            {schedules.map((item) => (
               <div
-                key={item.day}
-                className="rounded-2xl border border-sand bg-cream px-4 py-5 text-center"
+                key={item.title}
+                className="rounded-[1.75rem] border border-sand bg-cream p-6 md:p-8"
               >
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink/45">
-                  {item.day}
+                  {item.label}
                 </p>
-                <p className="mt-2 font-display text-lg font-semibold text-ink">{item.session}</p>
+                <h3 className="font-display mt-3 text-2xl font-semibold tracking-tight text-ink">
+                  {item.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-ink/65 md:text-base">{item.text}</p>
               </div>
             ))}
           </div>
           <p className="mt-6 max-w-3xl text-base leading-relaxed text-ink/65">
-            If travel, work, or exams limit you to 4 days, run Upper, Lower, a merged Push/Pull
-            day, and Legs. You keep 2× weekly frequency without skipping a beat.
+            You have Push A, Pull A, Legs A and Push B, Pull B, Legs B. Stick to the schedule you
+            can keep. Consistency beats a perfect plan every time.
           </p>
         </div>
       </section>
@@ -230,7 +241,7 @@ export function BlueprintLanding() {
               Quick start
             </p>
             <h2 className="font-display mt-4 text-3xl font-extrabold italic tracking-tight text-ink sm:text-4xl">
-              Five minutes from download to Day 1.
+              Five minutes from download to day 1.
             </h2>
           </div>
           <ol className="space-y-4">
@@ -279,8 +290,7 @@ export function BlueprintLanding() {
             <span className="mt-2 block text-sage">Start this week.</span>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70">
-            One-time payment. PDF guide and interactive tracker delivered immediately after
-            checkout.
+            One-time payment. PDF guide and training tracker delivered immediately after checkout.
           </p>
           <div className="mt-8 flex justify-center">
             <BlueprintCheckoutButton />

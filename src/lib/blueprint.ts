@@ -21,17 +21,17 @@ export const BLUEPRINT_CURRENCY = "usd" as const;
 export const BLUEPRINT_PRICE_LABEL = "$19 USD";
 
 export const BLUEPRINT_TITLE =
-  "12-Week Hypertrophy Blueprint + Interactive Training Tracker";
+  "12-Week Push / Pull / Legs + Excel/Google Sheets Tracker";
 
 export const BLUEPRINT_SHORT_DESCRIPTION =
-  "Stop guessing in the gym. Run Lukas Møller's complete 12-week, evidence-based 5-Day ULPPL hypertrophy system (with a 4-day busy-week adaptation), 3 progressive mesocycles, 32+ verified exercise swaps, nutrition & recovery targets, and an auto-calculating Excel/Google Sheets training log. Instant download.";
+  "A plain-English 12-week Push / Pull / Legs plan you can actually stick to. Get the 11-page PDF guide and 5-tab Excel/Google Sheets tracker: Push A/B, Pull A/B, and Legs A/B, flexible 3-day, 4–5 day rotating, or 6-day schedules, 6 proven exercises per workout, simple double progression, 20 easy exercise swaps, and practical nutrition and recovery rules for a lifestyle that lasts. Instant download.";
 
 export const BLUEPRINT_FILES = {
   pdf: {
     key: "pdf" as const,
     filename: "Lukas_Moller_12_Week_Hypertrophy_Program.pdf",
     contentType: "application/pdf",
-    label: "12-Week Hypertrophy Blueprint (PDF Guide)",
+    label: "12-Week Push / Pull / Legs (PDF Guide)",
   },
   tracker: {
     key: "tracker" as const,
@@ -230,24 +230,24 @@ export function buildBlueprintDeliveryEmail(input: {
 }) {
   const firstName = input.firstName.trim() || "there";
   return {
-    subject: "Your 12-Week Hypertrophy Blueprint is ready (+ Interactive Tracker) 💪",
+    subject: "Your 12-Week Push / Pull / Legs plan is ready (+ Training Tracker) 💪",
     text: `Hey ${firstName},
 
-Thank you for picking up the 12-Week Hypertrophy Blueprint — let's get to work.
+Thank you for picking up the 12-Week Push / Pull / Legs plan — let's get to work.
 
 Everything you need for the next 12 weeks is linked below:
 
-1. 12-Week Hypertrophy Blueprint (PDF Guide): ${BLUEPRINT_FILES.pdf.filename}
+1. 12-Week Push / Pull / Legs (PDF Guide): ${BLUEPRINT_FILES.pdf.filename}
    Download Link: ${input.pdfDownloadUrl}
-2. Interactive 12-Week Training Tracker (Excel & Google Sheets): ${BLUEPRINT_FILES.tracker.filename}
+2. 12-Week Training Tracker (Excel & Google Sheets): ${BLUEPRINT_FILES.tracker.filename}
    Download Link: ${input.trackerDownloadUrl}
 
 Your 3-Step Quick Start (takes 5 minutes):
-1. Read Pages 2–4 of the PDF so you're dialed in on Double Progression, RIR autoregulation, and the 5-minute ramp-up warm-up.
-2. Open the Tracker in Microsoft Excel—or upload it to Google Drive and click Open with Google Sheets—then fill out your profile on the Dashboard & Setup tab (kg or lb, goal, start date).
-3. Check Pages 11–12 (Exercise Swaps) if your gym is missing a specific machine, lock in your swaps, and crush Block 1, Day 1.
+1. Read pages 2–3 of the PDF: how hard sets should feel, the 5-minute warm-up, and simple double progression.
+2. Open the Tracker in Microsoft Excel—or upload it to Google Drive and click Open with Google Sheets—then fill in Start & Overview (kg or lb, goal, start date).
+3. Check page 8 if a machine is taken, pick the 3-day, 4–5 day, or 6-day schedule that fits your week, and start your first workout.
 
-Stick to the logbook, control your eccentrics, and beat your previous week by even one clean rep. Small wins compound fast over 12 weeks.
+Stick to the logbook, keep your reps clean, and beat last week by even one extra rep. Small wins add up fast over 12 weeks.
 
 If you hit a PR or want to share your progress, tag me on TikTok or Instagram (@lukasvmj_fit) or check out training breakdowns on YouTube (@lukasvmj).
 
@@ -263,43 +263,43 @@ Need help? ${siteConfig.links.email}`,
 
 export const BLUEPRINT_INCLUDED = [
   {
-    title: "14-page PDF training guide",
-    text: "The complete 12-week system: split, progression rules, warm-ups, RIR targets, and weekly layout.",
+    title: "11-page plain-English PDF guide",
+    text: "The full 12-week plan in clear language: how to train, the six workouts, exercise swaps, and simple nutrition and recovery rules.",
   },
   {
     title: "5-tab Excel / Google Sheets tracker",
-    text: "Dashboard & Setup, three mesocycle logs, and an Exercise Swaps tab. Auto-calculates weekly working sets and estimated 1RM.",
+    text: "Start & Overview, Weeks 1–4, Weeks 5–8, Weeks 9–12, and Exercise Swaps. Log weight and reps; estimated 1RM updates automatically.",
   },
   {
-    title: "3 progressive mesocycles",
-    text: "Foundation & Volume (Weeks 1–4) → Mechanical Tension (Weeks 5–8) → Overreaching Peak & Week 12 Deload (Weeks 9–12).",
+    title: "Push / Pull / Legs, A and B",
+    text: "Push A/B, Pull A/B, and Legs A/B. Six proven exercises per workout, about 45–60 minutes a session.",
   },
   {
-    title: "5-day ULPPL + 4-day adaptation",
-    text: "Upper / Lower / Push / Pull / Legs with 2× weekly frequency, plus a busy-week Upper/Lower plan.",
+    title: "3, 4–5, or 6 days a week",
+    text: "Train 3 days, rotate Push → Pull → Legs → Rest on 4–5 days, or run the full split 6 days. Pick the schedule you can keep.",
   },
   {
-    title: "32+ gym-friendly exercise swaps",
-    text: "Run the full blueprint in any commercial gym or a well-equipped home gym.",
+    title: "20 easy exercise swaps",
+    text: "If a machine is taken or a lift feels off on your joints, swap it and stick with the version you can track.",
   },
   {
-    title: "Nutrition & recovery cheat sheet",
-    text: "Lean bulk, recomp, and cut targets, protein at 1.8–2.2 g/kg, sleep, creatine, and weekly scale-trend tracking.",
+    title: "Nutrition and recovery that last",
+    text: "Simple calorie and protein targets, sleep, steps, water, and the few supplements worth buying — a lifestyle that lasts.",
   },
 ] as const;
 
 export const BLUEPRINT_FAQ = [
   {
     q: "What do I get after I pay?",
-    a: "Instant access to the 14-page PDF guide and the 5-tab Excel/Google Sheets tracker. Download both on the confirmation page. If email delivery is available, the same links also arrive in your inbox.",
+    a: "Instant access to the 11-page plain-English PDF guide and the 5-tab Excel/Google Sheets tracker. Download both on the confirmation page. If email delivery is available, the same links also arrive in your inbox.",
   },
   {
     q: "Do I need a specific gym?",
-    a: "No. The blueprint is built for a commercial gym or a well-equipped home gym. Pages 11–12 list 32+ verified exercise swaps if a machine is taken or missing.",
+    a: "No. The plan works in a commercial gym or a well-equipped home gym. Page 8 lists 20 easy exercise swaps if a machine is taken or missing.",
   },
   {
     q: "Can I use Google Sheets instead of Excel?",
-    a: "Yes. Upload the tracker to Google Drive and open it with Google Sheets. Fill in Dashboard & Setup first (kg or lb, goal, start date).",
+    a: "Yes. Upload the tracker to Google Drive and open it with Google Sheets. Fill in Start & Overview first (kg or lb, goal, start date).",
   },
   {
     q: "Is this a subscription?",
@@ -307,7 +307,11 @@ export const BLUEPRINT_FAQ = [
   },
   {
     q: "Who is this for?",
-    a: "Serious beginners with 6+ months of lifting and intermediate lifters who want structured mesocycle progression instead of program hopping.",
+    a: "Anyone who wants a clear Push / Pull / Legs plan — whether you are newer to the gym or have been lifting for years — and would rather follow simple rules than hop programs.",
+  },
+  {
+    q: "How many days a week do I train?",
+    a: "You choose. Run 3 days a week, rotate Push → Pull → Legs → Rest on 4–5 days, or train 6 days with a full rest day. Consistency beats a perfect calendar.",
   },
   {
     q: "What if I cannot download the files?",
