@@ -19,6 +19,12 @@ export const metadata: Metadata = pageSeo("/blueprint", {
       },
     ],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: BLUEPRINT_TITLE,
+    description: BLUEPRINT_SHORT_DESCRIPTION,
+    images: ["/images/blueprint-cover.png"],
+  },
 });
 
 export default function BlueprintPage() {

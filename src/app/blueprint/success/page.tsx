@@ -7,6 +7,11 @@ export const metadata: Metadata = pageSeo("/blueprint/success", {
   title: "Your Push / Pull / Legs download",
   description: "Download your 12-Week Push / Pull / Legs guide and training tracker.",
   robots: { index: false, follow: false },
+  twitter: {
+    card: "summary",
+    title: "Your Push / Pull / Legs download",
+    description: "Download your 12-Week Push / Pull / Legs guide and training tracker.",
+  },
 });
 
 export default async function BlueprintSuccessPage({
