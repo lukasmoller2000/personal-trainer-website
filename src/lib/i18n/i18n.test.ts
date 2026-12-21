@@ -46,15 +46,22 @@ describe("i18n", () => {
     assert.equal(isEnglishPath("/ydelser"), false);
   });
 
-  it("overlays English product copy without changing prices or ids", () => {
+  it("overlays English product copy without changing Danish catalog prices or ids", () => {
     const session = getProduct("session");
+    const online = getProduct("online");
     assert.ok(session);
+    assert.ok(online);
     const localized = localizeProduct(session, "en");
     assert.equal(localized.id, "session");
     assert.equal(localized.price, 450);
-    assert.equal(localized.memberPrice, 350);
-    assert.equal(localized.name, "Personal training");
+    assert.equal(localized.memberPrice, undefined);
     assert.equal(localizeProduct(session, "da").name, "Personlig træning");
+    assert.equal(localizeProduct(session, "da").memberPrice, 350);
+    const englishOnline = localizeProduct(online, "en");
+    assert.equal(englishOnline.price, 149);
+    assert.equal(englishOnline.priceSuffix, " / month");
+    assert.equal(englishOnline.name, "1:1 Online Coaching");
+    assert.equal(localizeProduct(online, "da").price, 799);
   });
 
   it("defaults lukasmoller.com to English and lukasmoller.dk to Danish", () => {

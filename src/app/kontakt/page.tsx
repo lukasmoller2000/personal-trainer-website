@@ -29,6 +29,7 @@ export default async function ContactPage() {
   const locale = await getRequestLocale();
   const t = getDictionary(locale);
   const company = getCompanyConfig();
+  const onlineOnly = locale === "en";
 
   const info = [
     {
@@ -43,12 +44,16 @@ export default async function ContactPage() {
       value: siteConfig.links.phone,
       href: phoneTelHref(siteConfig.links.phone),
     },
-    {
-      icon: MapPin,
-      label: t.common.trainingVenue,
-      value: `${siteConfig.venue}, ${siteConfig.address}`,
-      href: siteConfig.gymUrl,
-    },
+    ...(onlineOnly
+      ? []
+      : [
+          {
+            icon: MapPin,
+            label: t.common.trainingVenue,
+            value: `${siteConfig.venue}, ${siteConfig.address}`,
+            href: siteConfig.gymUrl,
+          },
+        ]),
     {
       icon: Clock,
       label: t.contactPage.hoursLabel,
@@ -69,21 +74,25 @@ export default async function ContactPage() {
 
       <section className="pt-12">
         <div className="container-custom flex flex-col items-start justify-between gap-6 border-b border-sand pb-10 md:flex-row md:items-center">
-          <div className="flex items-center gap-4">
-            <GymLogo size={72} />
-            <p className="max-w-xl text-ink/65">
-              <a
-                href={siteConfig.gymUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-ink underline decoration-sage/50 underline-offset-4 hover:text-sage"
-              >
-                {siteConfig.venue}
-              </a>
-              , {t.common.trainingVenue.toLowerCase()} {siteConfig.address}. {t.hours}.{" "}
-              <GymInstagramLink className="underline decoration-sage/50 underline-offset-4 hover:text-sage" />
-            </p>
-          </div>
+          {onlineOnly ? (
+            <p className="max-w-xl text-ink/65">{t.hours}</p>
+          ) : (
+            <div className="flex items-center gap-4">
+              <GymLogo size={72} />
+              <p className="max-w-xl text-ink/65">
+                <a
+                  href={siteConfig.gymUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-ink underline decoration-sage/50 underline-offset-4 hover:text-sage"
+                >
+                  {siteConfig.venue}
+                </a>
+                , {t.common.trainingVenue.toLowerCase()} {siteConfig.address}. {t.hours}.{" "}
+                <GymInstagramLink className="underline decoration-sage/50 underline-offset-4 hover:text-sage" />
+              </p>
+            </div>
+          )}
           <SocialLinks compact />
         </div>
       </section>

@@ -27,7 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const t = getDictionary(await getRequestLocale());
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  const onlineOnly = locale === "en";
 
   return (
     <>
@@ -81,21 +83,23 @@ export default async function AboutPage() {
             <p className="mt-4 text-base leading-relaxed text-ink/65 md:text-lg">
               {t.aboutPage.p3}
             </p>
-            <div className="mt-10 mb-6 flex items-center gap-3">
-              <GymLogo size={56} />
-              <div>
-                <a
-                  href={siteConfig.gymUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-sm font-medium text-ink hover:text-sage"
-                >
-                  {siteConfig.venue}
-                  <span className="block text-ink/50">{t.common.trainingVenue}: {siteConfig.address}</span>
-                </a>
-                <GymInstagramLink className="mt-1 block text-sm text-ink/50 hover:text-sage" />
+            {onlineOnly ? null : (
+              <div className="mt-10 mb-6 flex items-center gap-3">
+                <GymLogo size={56} />
+                <div>
+                  <a
+                    href={siteConfig.gymUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm font-medium text-ink hover:text-sage"
+                  >
+                    {siteConfig.venue}
+                    <span className="block text-ink/50">{t.common.trainingVenue}: {siteConfig.address}</span>
+                  </a>
+                  <GymInstagramLink className="mt-1 block text-sm text-ink/50 hover:text-sage" />
+                </div>
               </div>
-            </div>
+            )}
             <SocialLinks />
           </div>
         </div>
@@ -145,18 +149,26 @@ export default async function AboutPage() {
               {t.aboutPage.howTitle}
             </h2>
             <div className="mt-8 flex items-start gap-5">
-              <GymLogo size={72} />
+              {onlineOnly ? null : <GymLogo size={72} />}
               <p className="leading-relaxed text-ink/65">
-                {t.aboutPage.howBodyBefore}{" "}
-                <a
-                  href={siteConfig.gymUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-medium text-ink underline decoration-sage/50 underline-offset-4 hover:text-sage"
-                >
-                  Viborg Fitness Gym
-                </a>
-                {t.aboutPage.howBodyAfter}
+                {onlineOnly ? (
+                  <>
+                    {t.aboutPage.howBodyBefore} {t.aboutPage.howBodyAfter}
+                  </>
+                ) : (
+                  <>
+                    {t.aboutPage.howBodyBefore}{" "}
+                    <a
+                      href={siteConfig.gymUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-medium text-ink underline decoration-sage/50 underline-offset-4 hover:text-sage"
+                    >
+                      Viborg Fitness Gym
+                    </a>
+                    {t.aboutPage.howBodyAfter}
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -168,7 +180,10 @@ export default async function AboutPage() {
               {t.aboutPage.planBody}
             </p>
             <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row">
-              <Button href="/booking?produkt=session" trackEvent="pt_cta_clicked">
+              <Button
+                href={onlineOnly ? "/booking?produkt=online" : "/booking?produkt=session"}
+                trackEvent={onlineOnly ? "coaching_cta_clicked" : "pt_cta_clicked"}
+              >
                 {t.hero.bookPt}
               </Button>
               <Button href="/kontakt" variant="outline">

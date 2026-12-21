@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { cn, siteConfig, socialInstagramHref } from "@/lib/utils";
+import { useI18n } from "@/components/i18n/LocaleProvider";
 
 const instagramIcon = (
   <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2">
@@ -56,14 +59,17 @@ export function SocialLinks({
   compact?: boolean;
   personalInstagram?: boolean;
 }) {
-  const social = gymSocial.map((item) =>
+  const { locale } = useI18n();
+  const items = locale === "en" ? gymSocial.filter((item) => item.label === "Instagram") : gymSocial;
+  const social = items.map((item) =>
     item.label === "Instagram"
       ? {
           ...item,
-          href: socialInstagramHref(personalInstagram),
-          ariaLabel: personalInstagram
-            ? "Instagram — Lukas Møller"
-            : "Instagram — Viborg Fitness Gym",
+          href: socialInstagramHref(locale === "en" ? true : personalInstagram),
+          ariaLabel:
+            locale === "en" || personalInstagram
+              ? "Instagram — Lukas Møller"
+              : "Instagram — Viborg Fitness Gym",
         }
       : item
   );

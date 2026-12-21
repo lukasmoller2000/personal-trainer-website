@@ -8,10 +8,18 @@ import { ScrollToTop } from "@/components/ui/ScrollToTop";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import { siteConfig } from "@/lib/utils";
 import { siteJsonLd } from "@/lib/seo";
+import { headers } from "next/headers";
 import { getRequestLocale, getRequestOrigin } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { hreflangLanguages, htmlLang, ogLocale } from "@/lib/i18n/config";
+import { hreflangLanguages, htmlLang, ogLocale, stripLocalePrefix } from "@/lib/i18n/config";
 import "./globals.css";
+
+async function getPublicLocale() {
+  const locale = await getRequestLocale();
+  const pathname = (await headers()).get("x-pathname") || "";
+  if (stripLocalePrefix(pathname) === "/links") return "en" as const;
+  return locale;
+}
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -34,7 +42,7 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getRequestLocale();
+  const locale = await getPublicLocale();
   const t = getDictionary(locale);
   const siteUrl = await getRequestOrigin();
   const path = locale === "en" ? "/en" : "/";
@@ -86,9 +94,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getRequestLocale();
+  const publicLocale = await getPublicLocale();
   const t = getDictionary(locale);
   const siteUrl = await getRequestOrigin();
-  const jsonLd = siteJsonLd(siteUrl, locale);
+  const jsonLd = siteJsonLd(siteUrl, publicLocale);
 
   return (
     <html lang={htmlLang(locale)} className={`${outfit.variable} ${archivo.variable}`}>

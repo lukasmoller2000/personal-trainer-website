@@ -13,6 +13,8 @@ import {
   type Locale,
 } from "@/lib/i18n/config";
 
+const PATHNAME_HEADER = "x-pathname";
+
 function withLocale(response: NextResponse, locale: Locale) {
   response.headers.set(LOCALE_HEADER, locale);
   response.cookies.set(LOCALE_COOKIE, locale, {
@@ -26,6 +28,7 @@ function withLocale(response: NextResponse, locale: Locale) {
 function nextWithLocale(request: NextRequest, locale: Locale) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(LOCALE_HEADER, locale);
+  requestHeaders.set(PATHNAME_HEADER, request.nextUrl.pathname);
   return withLocale(
     NextResponse.next({
       request: { headers: requestHeaders },
@@ -39,6 +42,7 @@ function rewriteEnglish(request: NextRequest) {
   url.pathname = stripLocalePrefix(request.nextUrl.pathname);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(LOCALE_HEADER, "en");
+  requestHeaders.set(PATHNAME_HEADER, request.nextUrl.pathname);
   return withLocale(
     NextResponse.rewrite(url, {
       request: { headers: requestHeaders },

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/components/i18n/LocaleLink";
 import { LinksChrome } from "@/components/links/LinksChrome";
@@ -33,16 +34,6 @@ const socials = [
       </svg>
     ),
   },
-  {
-    label: "Gym",
-    href: "https://www.viborgfitnessgym.dk",
-    ariaLabel: "Viborg Fitness Gym",
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="1.8" aria-hidden>
-        <path d="M6.5 8.5v7M17.5 8.5v7M4 10v4M20 10v4M6.5 12h11" />
-      </svg>
-    ),
-  },
 ] as const;
 
 function ActionCard({
@@ -51,15 +42,18 @@ function ActionCard({
   badge,
   title,
   subtitle,
+  localize = true,
 }: {
   href: string;
   featured?: boolean;
   badge?: string;
   title: string;
   subtitle: string;
+  localize?: boolean;
 }) {
+  const CardLink = localize ? LocaleLink : Link;
   return (
-    <LocaleLink
+    <CardLink
       href={href}
       className={
         featured
@@ -95,7 +89,7 @@ function ActionCard({
           </svg>
         </span>
       </div>
-    </LocaleLink>
+    </CardLink>
   );
 }
 
@@ -160,19 +154,20 @@ export function LinksPage() {
             subtitle="14-page training guide + Excel/Google Sheets logbook"
           />
           <ActionCard
-            href="/"
-            title="1:1 Coaching & Personal Training"
-            subtitle="Online coaching & PT at Viborg Fitness Gym"
+            href="/en"
+            localize={false}
+            title="1:1 Online Coaching"
+            subtitle="Custom training, nutrition & weekly check-ins — $149/mo"
           />
         </div>
 
-        <nav aria-label="Social and gym links" className="mt-4 grid grid-cols-4 gap-2">
+        <nav aria-label="Social links" className="mt-4 grid grid-cols-3 gap-2">
           {socials.map((item) => (
             <SocialButton
               key={item.label}
               href={item.href}
               label={item.label}
-              ariaLabel={"ariaLabel" in item ? item.ariaLabel : undefined}
+              ariaLabel={item.label}
               icon={item.icon}
             />
           ))}

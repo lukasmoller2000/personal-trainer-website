@@ -4,7 +4,7 @@ import { pageSeo } from "@/lib/seo";
 
 const title = "Lukas Møller — Links";
 const description =
-  "12-Week Hypertrophy Blueprint, 1:1 coaching, and socials for Lukas Møller (@lukasvmj_fit).";
+  "12-Week Hypertrophy Blueprint, 1:1 Online Coaching, and socials for Lukas Møller (@lukasvmj_fit).";
 
 export const viewport: Viewport = {
   themeColor: "#011010",

@@ -25,7 +25,7 @@ export function ProductPrice({
   const memberPrice = formatPrice(product.memberPrice, locale);
   const memberLabel = product.memberPriceLabel ?? t.stats.member;
   const eurNote =
-    locale === "en" && product.price != null
+    locale === "en" && product.price != null && t.common.billedInDkk
       ? `${interpolate(t.common.approxEur, { amount: approxEurAmount(product.price) })} · ${t.common.billedInDkk}`
       : null;
 

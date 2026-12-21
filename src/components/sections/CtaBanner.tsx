@@ -6,7 +6,9 @@ import { getRequestLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export async function CtaBanner() {
-  const t = getDictionary(await getRequestLocale());
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  const onlineOnly = locale === "en";
 
   return (
     <AnimatedSection className="relative overflow-hidden bg-ink py-24 md:py-32">
@@ -32,18 +34,18 @@ export async function CtaBanner() {
         </p>
         <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <Button
-            href="/booking?produkt=session"
+            href={onlineOnly ? "/booking?produkt=online" : "/booking?produkt=session"}
             size="lg"
-            trackEvent="pt_cta_clicked"
+            trackEvent={onlineOnly ? "coaching_cta_clicked" : "pt_cta_clicked"}
             className="uppercase tracking-[0.14em]"
           >
             {t.cta.bookPt}
           </Button>
           <Button
-            href="/booking?produkt=online"
+            href={onlineOnly ? "/kontakt" : "/booking?produkt=online"}
             variant="light"
             size="lg"
-            trackEvent="coaching_cta_clicked"
+            trackEvent={onlineOnly ? undefined : "coaching_cta_clicked"}
             className="uppercase tracking-[0.14em]"
           >
             {t.cta.startOnline}

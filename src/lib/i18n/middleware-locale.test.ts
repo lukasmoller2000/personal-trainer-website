@@ -31,6 +31,10 @@ describe("host locale middleware", () => {
     assert.equal(english.status, 200);
     assert.equal(english.headers.get("x-middleware-rewrite"), "https://www.lukasmoller.dk/");
     assert.equal(english.headers.get("x-locale"), "en");
+
+    const links = middleware(request("https://www.lukasmoller.dk/links"));
+    assert.equal(links.status, 200);
+    assert.equal(links.headers.get("x-locale"), "da");
   });
 
   it("does not intercept API, webhook, or metadata routes", () => {

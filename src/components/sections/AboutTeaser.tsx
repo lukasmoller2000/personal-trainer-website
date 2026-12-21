@@ -9,7 +9,9 @@ import { getRequestLocale } from "@/lib/i18n/locale";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
 export async function AboutTeaser() {
-  const t = getDictionary(await getRequestLocale());
+  const locale = await getRequestLocale();
+  const t = getDictionary(locale);
+  const onlineOnly = locale === "en";
 
   return (
     <AnimatedSection className="bg-[#eadfce] pb-10 md:pb-12 lg:pb-14">
@@ -33,16 +35,18 @@ export async function AboutTeaser() {
           <p className="mb-4 leading-relaxed text-ink/65">
             {t.aboutTeaser.body}
           </p>
-          <div className="mb-6 flex items-center gap-3">
-            <GymLogo size={56} />
-            <div>
-              <a href={siteConfig.gymUrl} target="_blank" rel="noreferrer" className="text-sm font-medium text-ink hover:text-sage">
-                {siteConfig.venue}
-                <span className="block text-ink/50">{t.common.trainingVenue}: {siteConfig.address}</span>
-              </a>
-              <GymInstagramLink className="mt-1 block text-sm text-ink/50 hover:text-sage" />
+          {onlineOnly ? null : (
+            <div className="mb-6 flex items-center gap-3">
+              <GymLogo size={56} />
+              <div>
+                <a href={siteConfig.gymUrl} target="_blank" rel="noreferrer" className="text-sm font-medium text-ink hover:text-sage">
+                  {siteConfig.venue}
+                  <span className="block text-ink/50">{t.common.trainingVenue}: {siteConfig.address}</span>
+                </a>
+                <GymInstagramLink className="mt-1 block text-sm text-ink/50 hover:text-sage" />
+              </div>
             </div>
-          </div>
+          )}
           <div className="mb-8">
             <SocialLinks />
           </div>
